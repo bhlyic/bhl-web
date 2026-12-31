@@ -870,7 +870,9 @@ const DEFAULT_STATE = {
     tagline: 'शिक्षा, संस्कार एवं अनुशासन के साथ उज्ज्वल भविष्य का निर्माण',
     about: 'बाबू हिंछलाल यादव इण्टर कालेज, गोड़सर, छानबे, मीरजापुर ग्रामीण एवं क्षेत्र के विद्यार्थियों को कक्षा 6 से 12 तक (विज्ञान एवं कला वर्ग) गुणवत्तापूर्ण, अनुशासित एवं आधुनिक शिक्षा प्रदान करने के लिए समर्पित है। हमारा लक्ष्य प्रत्येक छात्र-छात्रा का शैक्षणिक, नैतिक और सर्वांगीण विकास सुनिश्चित करना है।',
     mdName: 'विकास यादव',
-    mdRole: 'प्रबंधक (Manager)',
+    mdRole: 'प्रबंध निदेशक (Managing Director)',
+    mgrName: 'प्रबंधक महोदय',
+    mgrRole: 'प्रबंधक (Manager)',
     prName: 'प्रधानाचार्य महोदय',
     prRole: 'प्रधानाचार्य (Principal)',
     mdMsg: 'प्रिय अभिभावकों एवं विद्यार्थियों, शिक्षा केवल पुस्तकीय ज्ञान तक सीमित नहीं है, बल्कि यह चरित्र निर्माण और आत्मनिर्भर भविष्य की आधारशिला है। हमारे विद्यालय में योग्य शिक्षकों के मार्गदर्शन में प्रत्येक विद्यार्थी की प्रतिभा को निखारने का निरंतर प्रयास किया जाता है।',
@@ -878,6 +880,7 @@ const DEFAULT_STATE = {
     pubRes: true,
     heroImg: '',
     mdPhoto: '',
+    mgrPhoto: '',
     prPhoto: ''
   },
   st: [],      // Students (starts clean & empty)
@@ -5106,11 +5109,13 @@ const VIEWS = {
             <div class="sm:col-span-2"><label class="erp-label">विद्यालय टैगलाइन (Hero Tagline)</label><input id="wc_tag" class="erp-input" value="${h(s.tagline || '')}"></div>
             <div class="sm:col-span-2"><label class="erp-label">विद्यालय समय (School Timing)</label><input id="wc_tm" class="erp-input" value="${h(s.timing || '')}"></div>
             <div class="sm:col-span-2"><label class="erp-label">विद्यालय परिचय (About College)</label><textarea id="wc_ab" rows="3" class="erp-textarea">${h(s.about || '')}</textarea></div>
-            <div><label class="erp-label">प्रधानाचार्य का नाम (Principal Name)</label><input id="wc_prn" class="erp-input" value="${h(s.prName || '')}" placeholder="प्रधानाचार्य का नाम लिखें"></div>
+            <div><label class="erp-label">प्रधानाचार्य का नाम — होम पेज (Principal Name)</label><input id="wc_prn" class="erp-input" value="${h(s.prName || '')}" placeholder="प्रधानाचार्य का नाम लिखें"></div>
             <div><label class="erp-label">प्रधानाचार्य का पद (Designation)</label><input id="wc_prr" class="erp-input" value="${h(s.prRole || 'प्रधानाचार्य (Principal)')}"></div>
-            <div><label class="erp-label">प्रबंधक का नाम (Manager Name)</label><input id="wc_mdn" class="erp-input" value="${h(s.mdName || '')}" placeholder="प्रबंधक का नाम लिखें"></div>
-            <div><label class="erp-label">प्रबंधक का पद (Designation)</label><input id="wc_mdr" class="erp-input" value="${h(s.mdRole || 'प्रबंधक (Manager)')}"></div>
-            <div class="sm:col-span-2"><label class="erp-label">प्रबंधक / प्रधानाचार्य का संदेश (Message)</label><textarea id="wc_mdm" rows="3" class="erp-textarea">${h(s.mdMsg || '')}</textarea></div>
+            <div><label class="erp-label">प्रबंधक का नाम — होम पेज (Manager Name)</label><input id="wc_mgrn" class="erp-input" value="${h(s.mgrName || '')}" placeholder="प्रबंधक का नाम लिखें"></div>
+            <div><label class="erp-label">प्रबंधक का पद (Designation)</label><input id="wc_mgrr" class="erp-input" value="${h(s.mgrRole || 'प्रबंधक (Manager)')}"></div>
+            <div><label class="erp-label">प्रबंध निदेशक का नाम — विद्यालय परिचय (Managing Director)</label><input id="wc_mdn" class="erp-input" value="${h(s.mdName || '')}" placeholder="प्रबंध निदेशक का नाम लिखें"></div>
+            <div><label class="erp-label">प्रबंध निदेशक का पद (Designation)</label><input id="wc_mdr" class="erp-input" value="${h(s.mdRole || 'प्रबंध निदेशक (Managing Director)')}"></div>
+            <div class="sm:col-span-2"><label class="erp-label">प्रबंध निदेशक का संदेश — विद्यालय परिचय (MD Message)</label><textarea id="wc_mdm" rows="3" class="erp-textarea">${h(s.mdMsg || '')}</textarea></div>
           </div>
           <label class="flex items-center gap-2 text-xs font-semibold mt-4 cursor-pointer text-[#0d2c34]">
             <input type="checkbox" id="wc_pub" ${s.pubRes !== false ? 'checked' : ''}> वेबसाइट पर विद्यार्थियों के लिए ऑनलाइन परिणाम जाँच (Result Checker) चालू रखें
@@ -5121,12 +5126,12 @@ const VIEWS = {
           </div>
         </div>
 
-        <!-- Media Assets (Logo, Home Background Photo, Principal Photo, Manager Photo, Fee QR) -->
+        <!-- Media Assets (Logo, Home Background Photo, Principal Photo, Manager Photo, MD Photo, Fee QR) -->
         <div class="erp-card">
-          <h3 class="font-bold text-base text-[#0d2c34] mb-1">🖼️ वेबसाइट लोगो, होम पेज बैकग्राउंड, प्रधानाचार्य व प्रबंधक फोटो</h3>
-          <p class="text-xs text-[#5b727a] mb-3">यहाँ से अपलोड की गई फोटो सीधे कॉलेज वेबसाइट के होम पेज पर दिखेंगी।</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-            <div class="p-3 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
+          <h3 class="font-bold text-base text-[#0d2c34] mb-1">🖼️ वेबसाइट लोगो, बैकग्राउंड, प्रधानाचार्य, प्रबंधक व प्रबंध निदेशक फोटो</h3>
+          <p class="text-xs text-[#5b727a] mb-3">प्रधानाचार्य और प्रबंधक की फोटो <b>होम पेज</b> पर दिखेगी, तथा प्रबंध निदेशक की फोटो <b>विद्यालय परिचय</b> सेक्शन में दिखेगी।</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="p-3.5 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
               <div>
                 <div class="text-xs font-bold text-[#0d2c34] mb-1.5">विद्यालय का लोगो</div>
                 <div class="h-24 grid place-items-center bg-white rounded-xl border border-[#dce6ea] mb-2 overflow-hidden">${lgo(64)}</div>
@@ -5137,7 +5142,7 @@ const VIEWS = {
               </div>
             </div>
 
-            <div class="p-3 rounded-2xl bg-[#fffdf0] border border-[#f2dc86] flex flex-col justify-between">
+            <div class="p-3.5 rounded-2xl bg-[#fffdf0] border border-[#f2dc86] flex flex-col justify-between">
               <div>
                 <div class="text-xs font-bold text-[#0d2c34] mb-0.5">होम पेज बैकग्राउंड / विद्यालय फोटो</div>
                 <div class="text-[10.5px] text-[#5b727a] mb-1.5">होम पेज के बैकग्राउंड में दिखेगी</div>
@@ -5151,9 +5156,9 @@ const VIEWS = {
               </div>
             </div>
 
-            <div class="p-3 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
+            <div class="p-3.5 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
               <div>
-                <div class="text-xs font-bold text-[#0d2c34] mb-0.5">प्रधानाचार्य की फोटो</div>
+                <div class="text-xs font-bold text-[#0d2c34] mb-0.5">प्रधानाचार्य की फोटो (Principal)</div>
                 <div class="text-[10.5px] text-[#5b727a] mb-1.5">होम पेज पर नाम के साथ दिखेगी</div>
                 <div class="h-24 grid place-items-center bg-white rounded-xl border border-[#dce6ea] mb-2 overflow-hidden">
                   ${s.prPhoto ? `<img src="${s.prPhoto}" class="w-full h-full object-cover object-top" alt="Principal">` : '<span class="text-3xl">👨‍🏫</span>'}
@@ -5165,21 +5170,35 @@ const VIEWS = {
               </div>
             </div>
 
-            <div class="p-3 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
+            <div class="p-3.5 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
               <div>
-                <div class="text-xs font-bold text-[#0d2c34] mb-0.5">प्रबंधक की फोटो</div>
-                <div class="text-[10.5px] text-[#5b727a] mb-1.5">होम पेज व संदेश में दिखेगी</div>
+                <div class="text-xs font-bold text-[#0d2c34] mb-0.5">प्रबंधक की फोटो (Manager)</div>
+                <div class="text-[10.5px] text-[#5b727a] mb-1.5">होम पेज पर नाम के साथ दिखेगी</div>
                 <div class="h-24 grid place-items-center bg-white rounded-xl border border-[#dce6ea] mb-2 overflow-hidden">
-                  ${s.mdPhoto ? `<img src="${s.mdPhoto}" class="w-full h-full object-cover object-top" alt="Manager">` : '<span class="text-3xl">🎓</span>'}
+                  ${s.mgrPhoto ? `<img src="${s.mgrPhoto}" class="w-full h-full object-cover object-top" alt="Manager">` : '<span class="text-3xl">👔</span>'}
                 </div>
               </div>
               <div class="space-y-1.5">
-                <input type="file" accept="image/*" class="erp-input !text-xs !py-1" onchange="uploadWebAsset(this,'mdPhoto')">
+                <input type="file" accept="image/*" class="erp-input !text-xs !py-1" onchange="uploadWebAsset(this,'mgrPhoto')">
+                ${s.mgrPhoto ? `<button class="text-xs text-red-600 font-bold bg-transparent border-0 cursor-pointer" onclick="removeWebAsset('mgrPhoto')">🗑️ फोटो हटाएँ</button>` : ''}
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-[#eef6ff] border border-[#c5d9f2] flex flex-col justify-between">
+              <div>
+                <div class="text-xs font-bold text-[#002147] mb-0.5">प्रबंध निदेशक की फोटो (Managing Director)</div>
+                <div class="text-[10.5px] text-[#526277] mb-1.5">विद्यालय परिचय पेज में दिखेगी</div>
+                <div class="h-24 grid place-items-center bg-white rounded-xl border border-[#dce6ea] mb-2 overflow-hidden">
+                  ${s.mdPhoto ? `<img src="${s.mdPhoto}" class="w-full h-full object-cover object-top" alt="Managing Director">` : '<span class="text-3xl">🎓</span>'}
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <input type="file" accept="image/*" class="erp-input !text-xs !py-1 bg-white" onchange="uploadWebAsset(this,'mdPhoto')">
                 ${s.mdPhoto ? `<button class="text-xs text-red-600 font-bold bg-transparent border-0 cursor-pointer" onclick="removeWebAsset('mdPhoto')">🗑️ फोटो हटाएँ</button>` : ''}
               </div>
             </div>
 
-            <div class="p-3 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
+            <div class="p-3.5 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
               <div>
                 <div class="text-xs font-bold text-[#0d2c34] mb-1.5">फीस भुगतान QR कोड</div>
                 <div class="h-24 grid place-items-center bg-white rounded-xl border border-[#dce6ea] mb-2 overflow-hidden">
@@ -6350,6 +6369,8 @@ function saveWebCmsInfo() {
   S.sch.about = g('wc_ab');
   S.sch.prName = g('wc_prn');
   S.sch.prRole = g('wc_prr');
+  S.sch.mgrName = g('wc_mgrn');
+  S.sch.mgrRole = g('wc_mgrr');
   S.sch.mdName = g('wc_mdn');
   S.sch.mdRole = g('wc_mdr');
   S.sch.mdMsg = g('wc_mdm');
@@ -6362,7 +6383,7 @@ function saveWebCmsInfo() {
 async function uploadWebAsset(inputEl, key) {
   const file = inputEl.files && inputEl.files[0];
   if (!file) return;
-  const maxDim = key === 'heroImg' ? 1400 : (key === 'mdPhoto' || key === 'prPhoto') ? 420 : 340;
+  const maxDim = key === 'heroImg' ? 1400 : (key === 'mdPhoto' || key === 'mgrPhoto' || key === 'prPhoto') ? 420 : 340;
   const mime = (key === 'lg' || key === 'qr') ? 'image/png' : 'image/jpeg';
   const dataUrl = await compressImageFile(file, maxDim, 0.8, mime);
   if (!dataUrl) { showToast('फ़ाइल पढ़ने में समस्या आई।', 'error'); return; }
@@ -6904,23 +6925,18 @@ function renderWebsite() {
       `}
 
       <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-9 items-center relative z-10">
-        <!-- Left Column: Adma Golden-Accent Dual Leadership Showcase (Principal & Manager Photo + Name) -->
+        <!-- Left Column: Clean Dual Leadership Showcase (Principal & Manager Photo + Name) -->
         <div class="lg:col-span-5 relative flex flex-col items-center justify-center">
           <div class="relative w-full max-w-[440px] mx-auto">
-            <!-- Signature Adma Golden Circle Backdrop -->
-            <div class="w-60 h-60 sm:w-72 sm:h-72 rounded-full bg-[#f6c927]/25 border-2 border-[#f6c927]/40 blur-[0.5px] mx-auto absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
-
-            <!-- Principal & Manager Circular Portraits in Same Prestigious Adma Design -->
-            <div class="relative z-10 grid grid-cols-2 gap-4 sm:gap-5 items-start">
+            <!-- Principal & Manager Circular Portraits -->
+            <div class="relative z-10 grid grid-cols-2 gap-4 sm:gap-6 items-start">
               <!-- 1. प्रधानाचार्य (Principal) -->
               <div class="flex flex-col items-center text-center">
-                <div class="relative">
-                  <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full p-1.5 bg-gradient-to-br from-[#f6c927] via-[#fde68a] to-[#e63946] shadow-2xl">
-                    <div class="w-full h-full rounded-full overflow-hidden border-[4px] border-white bg-gradient-to-b from-[#002d62] to-[#001836] flex items-center justify-center">
-                      ${s.prPhoto
-                        ? `<img src="${s.prPhoto}" alt="${h(s.prName || 'प्रधानाचार्य')}" class="w-full h-full object-cover object-top">`
-                        : `<div class="flex flex-col items-center justify-center text-white/90 p-2"><span class="text-5xl leading-none">👨‍🏫</span><span class="text-[10px] text-[#f6c927] font-bold mt-1.5">प्रधानाचार्य</span></div>`}
-                    </div>
+                <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full p-1.5 bg-gradient-to-br from-[#f6c927] via-[#fde68a] to-[#e63946] shadow-2xl">
+                  <div class="w-full h-full rounded-full overflow-hidden border-[4px] border-white bg-gradient-to-b from-[#002d62] to-[#001836] flex items-center justify-center">
+                    ${s.prPhoto
+                      ? `<img src="${s.prPhoto}" alt="${h(s.prName || 'प्रधानाचार्य')}" class="w-full h-full object-cover object-top">`
+                      : `<div class="flex flex-col items-center justify-center text-white/90 p-2"><span class="text-5xl leading-none">👨‍🏫</span><span class="text-[10px] text-[#f6c927] font-bold mt-1.5">प्रधानाचार्य</span></div>`}
                   </div>
                 </div>
                 <div class="mt-3 bg-white/95 backdrop-blur-sm border-2 border-[#f6c927] rounded-xl px-3 py-2 shadow-xl w-full">
@@ -6930,30 +6946,17 @@ function renderWebsite() {
               </div>
 
               <!-- 2. प्रबंधक (Manager) -->
-              <div class="flex flex-col items-center text-center sm:mt-6">
-                <div class="relative">
-                  <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full p-1.5 bg-gradient-to-br from-[#e63946] via-[#f6c927] to-[#f6c927] shadow-2xl">
-                    <div class="w-full h-full rounded-full overflow-hidden border-[4px] border-white bg-gradient-to-b from-[#002d62] to-[#001836] flex items-center justify-center">
-                      ${s.mdPhoto
-                        ? `<img src="${s.mdPhoto}" alt="${h(s.mdName || 'प्रबंधक')}" class="w-full h-full object-cover object-top">`
-                        : `<div class="flex flex-col items-center justify-center text-white/90 p-2"><span class="text-5xl leading-none">🎓</span><span class="text-[10px] text-[#f6c927] font-bold mt-1.5">प्रबंधक</span></div>`}
-                    </div>
+              <div class="flex flex-col items-center text-center">
+                <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full p-1.5 bg-gradient-to-br from-[#e63946] via-[#f6c927] to-[#f6c927] shadow-2xl">
+                  <div class="w-full h-full rounded-full overflow-hidden border-[4px] border-white bg-gradient-to-b from-[#002d62] to-[#001836] flex items-center justify-center">
+                    ${s.mgrPhoto
+                      ? `<img src="${s.mgrPhoto}" alt="${h(s.mgrName || 'प्रबंधक')}" class="w-full h-full object-cover object-top">`
+                      : `<div class="flex flex-col items-center justify-center text-white/90 p-2"><span class="text-5xl leading-none">👔</span><span class="text-[10px] text-[#f6c927] font-bold mt-1.5">प्रबंधक</span></div>`}
                   </div>
                 </div>
                 <div class="mt-3 bg-white/95 backdrop-blur-sm border-2 border-[#e63946] rounded-xl px-3 py-2 shadow-xl w-full">
-                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#002d62] text-[#f6c927] text-[10px] font-extrabold tracking-wide mb-0.5">${h(s.mdRole ? s.mdRole.split('(')[0].trim() : 'प्रबंधक')}</span>
-                  <div class="adma-serif font-extrabold text-xs sm:text-sm text-[#002147] leading-snug">${h(s.mdName || 'विकास यादव')}</div>
-                </div>
-              </div>
-            </div>
-
-            <!-- Signature Adma Red & White College Recognition Seal Ribbon -->
-            <div class="relative z-10 mt-5 flex justify-center">
-              <div class="inline-flex items-center gap-2.5 bg-white/95 border-2 border-[#e63946] rounded-full px-4 py-1.5 shadow-xl">
-                <span class="w-7 h-7 rounded-full bg-[#e63946] text-white grid place-items-center text-xs font-extrabold">🏛️</span>
-                <div class="text-left leading-tight">
-                  <div class="text-[10.5px] font-extrabold text-[#002147]">U.P. Board मान्यता प्राप्त · सत्र ${h(s.sess)}</div>
-                  <div class="text-[10px] font-semibold text-[#526277]">कक्षा 6 से 12 (विज्ञान एवं कला वर्ग)</div>
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#002d62] text-[#f6c927] text-[10px] font-extrabold tracking-wide mb-0.5">${h(s.mgrRole ? s.mgrRole.split('(')[0].trim() : 'प्रबंधक')}</span>
+                  <div class="adma-serif font-extrabold text-xs sm:text-sm text-[#002147] leading-snug">${h(s.mgrName || 'प्रबंधक महोदय')}</div>
                 </div>
               </div>
             </div>
@@ -7109,12 +7112,12 @@ function renderWebsite() {
           <div class="adma-about-frame bg-[#f7f6f2] p-6 relative z-10">
             <div class="flex items-center gap-4 mb-4 pb-4 border-b border-[#e2e7ef]">
               <div class="w-20 h-20 rounded-2xl bg-[#002d62] text-[#f6c927] grid place-items-center text-4xl shrink-0 overflow-hidden border-2 border-[#e63946] shadow">
-                ${s.mdPhoto ? `<img src="${s.mdPhoto}" class="w-full h-full object-cover" alt="${h(s.mdName)}">` : '🎓'}
+                ${s.mdPhoto ? `<img src="${s.mdPhoto}" class="w-full h-full object-cover object-top" alt="${h(s.mdName || 'प्रबंध निदेशक')}">` : '🎓'}
               </div>
               <div>
                 <span class="inline-block text-[10.5px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#e63946] text-white mb-1">प्रबंध निदेशक का संदेश</span>
                 <h3 class="adma-serif text-lg font-bold text-[#002147] m-0">${h(s.mdName || 'प्रबंध निदेशक')}</h3>
-                <div class="text-xs font-semibold text-[#526277]">${h(s.mdRole || 'प्रबंध निदेशक')}</div>
+                <div class="text-xs font-semibold text-[#526277]">${h(s.mdRole || 'प्रबंध निदेशक (Managing Director)')}</div>
               </div>
             </div>
             <p class="text-sm text-[#2c3e55] leading-relaxed italic m-0">"${h(s.mdMsg || '')}"</p>
