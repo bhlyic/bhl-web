@@ -870,12 +870,15 @@ const DEFAULT_STATE = {
     tagline: 'शिक्षा, संस्कार एवं अनुशासन के साथ उज्ज्वल भविष्य का निर्माण',
     about: 'बाबू हिंछलाल यादव इण्टर कालेज, गोड़सर, छानबे, मीरजापुर ग्रामीण एवं क्षेत्र के विद्यार्थियों को कक्षा 6 से 12 तक (विज्ञान एवं कला वर्ग) गुणवत्तापूर्ण, अनुशासित एवं आधुनिक शिक्षा प्रदान करने के लिए समर्पित है। हमारा लक्ष्य प्रत्येक छात्र-छात्रा का शैक्षणिक, नैतिक और सर्वांगीण विकास सुनिश्चित करना है।',
     mdName: 'विकास यादव',
-    mdRole: 'प्रबंध निदेशक (Managing Director)',
+    mdRole: 'प्रबंधक (Manager)',
+    prName: 'प्रधानाचार्य महोदय',
+    prRole: 'प्रधानाचार्य (Principal)',
     mdMsg: 'प्रिय अभिभावकों एवं विद्यार्थियों, शिक्षा केवल पुस्तकीय ज्ञान तक सीमित नहीं है, बल्कि यह चरित्र निर्माण और आत्मनिर्भर भविष्य की आधारशिला है। हमारे विद्यालय में योग्य शिक्षकों के मार्गदर्शन में प्रत्येक विद्यार्थी की प्रतिभा को निखारने का निरंतर प्रयास किया जाता है।',
     notices: 'सत्र 2026-27 के लिए कक्षा 6 से 12 (विज्ञान एवं कला वर्ग) में नवीन प्रवेश प्रारंभ हैं।\nऑनलाइन प्रवेश आवेदन वेबसाइट से सीधे भरे जा सकते हैं।\nछात्रवृत्ति, बोनाफाइड प्रमाण पत्र एवं पहचान पत्र हेतु कार्यालय से संपर्क करें।\nसमस्त विद्यार्थी नियमित रूप से निर्धारित गणवेश (Uniform) में विद्यालय उपस्थित हों।',
     pubRes: true,
     heroImg: '',
-    mdPhoto: ''
+    mdPhoto: '',
+    prPhoto: ''
   },
   st: [],      // Students (starts clean & empty)
   pay: [],     // Fee payments
@@ -5103,9 +5106,11 @@ const VIEWS = {
             <div class="sm:col-span-2"><label class="erp-label">विद्यालय टैगलाइन (Hero Tagline)</label><input id="wc_tag" class="erp-input" value="${h(s.tagline || '')}"></div>
             <div class="sm:col-span-2"><label class="erp-label">विद्यालय समय (School Timing)</label><input id="wc_tm" class="erp-input" value="${h(s.timing || '')}"></div>
             <div class="sm:col-span-2"><label class="erp-label">विद्यालय परिचय (About College)</label><textarea id="wc_ab" rows="3" class="erp-textarea">${h(s.about || '')}</textarea></div>
-            <div><label class="erp-label">प्रबंध निदेशक / प्रधानाचार्य का नाम</label><input id="wc_mdn" class="erp-input" value="${h(s.mdName || '')}"></div>
-            <div><label class="erp-label">पद (Designation)</label><input id="wc_mdr" class="erp-input" value="${h(s.mdRole || '')}"></div>
-            <div class="sm:col-span-2"><label class="erp-label">प्रबंध निदेशक / प्रधानाचार्य का संदेश (Message)</label><textarea id="wc_mdm" rows="3" class="erp-textarea">${h(s.mdMsg || '')}</textarea></div>
+            <div><label class="erp-label">प्रधानाचार्य का नाम (Principal Name)</label><input id="wc_prn" class="erp-input" value="${h(s.prName || '')}" placeholder="प्रधानाचार्य का नाम लिखें"></div>
+            <div><label class="erp-label">प्रधानाचार्य का पद (Designation)</label><input id="wc_prr" class="erp-input" value="${h(s.prRole || 'प्रधानाचार्य (Principal)')}"></div>
+            <div><label class="erp-label">प्रबंधक का नाम (Manager Name)</label><input id="wc_mdn" class="erp-input" value="${h(s.mdName || '')}" placeholder="प्रबंधक का नाम लिखें"></div>
+            <div><label class="erp-label">प्रबंधक का पद (Designation)</label><input id="wc_mdr" class="erp-input" value="${h(s.mdRole || 'प्रबंधक (Manager)')}"></div>
+            <div class="sm:col-span-2"><label class="erp-label">प्रबंधक / प्रधानाचार्य का संदेश (Message)</label><textarea id="wc_mdm" rows="3" class="erp-textarea">${h(s.mdMsg || '')}</textarea></div>
           </div>
           <label class="flex items-center gap-2 text-xs font-semibold mt-4 cursor-pointer text-[#0d2c34]">
             <input type="checkbox" id="wc_pub" ${s.pubRes !== false ? 'checked' : ''}> वेबसाइट पर विद्यार्थियों के लिए ऑनलाइन परिणाम जाँच (Result Checker) चालू रखें
@@ -5116,14 +5121,15 @@ const VIEWS = {
           </div>
         </div>
 
-        <!-- Media Assets (Logo, Hero Banner, MD Photo, Fee QR) -->
+        <!-- Media Assets (Logo, Home Background Photo, Principal Photo, Manager Photo, Fee QR) -->
         <div class="erp-card">
-          <h3 class="font-bold text-base text-[#0d2c34] mb-3">🖼️ वेबसाइट लोगो, बैनर और फोटो</h3>
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="p-3.5 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
+          <h3 class="font-bold text-base text-[#0d2c34] mb-1">🖼️ वेबसाइट लोगो, होम पेज बैकग्राउंड, प्रधानाचार्य व प्रबंधक फोटो</h3>
+          <p class="text-xs text-[#5b727a] mb-3">यहाँ से अपलोड की गई फोटो सीधे कॉलेज वेबसाइट के होम पेज पर दिखेंगी।</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            <div class="p-3 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
               <div>
-                <div class="text-xs font-bold text-[#0d2c34] mb-2">विद्यालय का लोगो</div>
-                <div class="h-24 grid place-items-center bg-white rounded-xl border border-[#dce6ea] mb-2 overflow-hidden">${lgo(68)}</div>
+                <div class="text-xs font-bold text-[#0d2c34] mb-1.5">विद्यालय का लोगो</div>
+                <div class="h-24 grid place-items-center bg-white rounded-xl border border-[#dce6ea] mb-2 overflow-hidden">${lgo(64)}</div>
               </div>
               <div class="space-y-1.5">
                 <input type="file" accept="image/*" class="erp-input !text-xs !py-1" onchange="uploadWebAsset(this,'lg')">
@@ -5131,24 +5137,40 @@ const VIEWS = {
               </div>
             </div>
 
-            <div class="p-3.5 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
+            <div class="p-3 rounded-2xl bg-[#fffdf0] border border-[#f2dc86] flex flex-col justify-between">
               <div>
-                <div class="text-xs font-bold text-[#0d2c34] mb-2">हीरो बैनर / कैंपस फोटो</div>
+                <div class="text-xs font-bold text-[#0d2c34] mb-0.5">होम पेज बैकग्राउंड / विद्यालय फोटो</div>
+                <div class="text-[10.5px] text-[#5b727a] mb-1.5">होम पेज के बैकग्राउंड में दिखेगी</div>
                 <div class="h-24 grid place-items-center bg-white rounded-xl border border-[#dce6ea] mb-2 overflow-hidden">
-                  ${s.heroImg ? `<img src="${s.heroImg}" class="w-full h-full object-cover" alt="Hero">` : '<span class="text-xs text-[#5b727a]">डिफ़ॉल्ट टील बैनर</span>'}
+                  ${s.heroImg ? `<img src="${s.heroImg}" class="w-full h-full object-cover" alt="Home Background">` : '<span class="text-[11px] text-[#5b727a] text-center px-2">डिफ़ॉल्ट विद्यालय कैंपस</span>'}
                 </div>
               </div>
               <div class="space-y-1.5">
-                <input type="file" accept="image/*" class="erp-input !text-xs !py-1" onchange="uploadWebAsset(this,'heroImg')">
-                ${s.heroImg ? `<button class="text-xs text-red-600 font-bold bg-transparent border-0 cursor-pointer" onclick="removeWebAsset('heroImg')">🗑️ बैनर हटाएँ</button>` : ''}
+                <input type="file" accept="image/*" class="erp-input !text-xs !py-1 bg-white" onchange="uploadWebAsset(this,'heroImg')">
+                ${s.heroImg ? `<button class="text-xs text-red-600 font-bold bg-transparent border-0 cursor-pointer" onclick="removeWebAsset('heroImg')">🗑️ बैकग्राउंड हटाएँ</button>` : ''}
               </div>
             </div>
 
-            <div class="p-3.5 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
+            <div class="p-3 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
               <div>
-                <div class="text-xs font-bold text-[#0d2c34] mb-2">प्रबंध निदेशक / प्रधानाचार्य फोटो</div>
+                <div class="text-xs font-bold text-[#0d2c34] mb-0.5">प्रधानाचार्य की फोटो</div>
+                <div class="text-[10.5px] text-[#5b727a] mb-1.5">होम पेज पर नाम के साथ दिखेगी</div>
                 <div class="h-24 grid place-items-center bg-white rounded-xl border border-[#dce6ea] mb-2 overflow-hidden">
-                  ${s.mdPhoto ? `<img src="${s.mdPhoto}" class="w-full h-full object-cover" alt="MD">` : '<span class="text-3xl">🎓</span>'}
+                  ${s.prPhoto ? `<img src="${s.prPhoto}" class="w-full h-full object-cover object-top" alt="Principal">` : '<span class="text-3xl">👨‍🏫</span>'}
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <input type="file" accept="image/*" class="erp-input !text-xs !py-1" onchange="uploadWebAsset(this,'prPhoto')">
+                ${s.prPhoto ? `<button class="text-xs text-red-600 font-bold bg-transparent border-0 cursor-pointer" onclick="removeWebAsset('prPhoto')">🗑️ फोटो हटाएँ</button>` : ''}
+              </div>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
+              <div>
+                <div class="text-xs font-bold text-[#0d2c34] mb-0.5">प्रबंधक की फोटो</div>
+                <div class="text-[10.5px] text-[#5b727a] mb-1.5">होम पेज व संदेश में दिखेगी</div>
+                <div class="h-24 grid place-items-center bg-white rounded-xl border border-[#dce6ea] mb-2 overflow-hidden">
+                  ${s.mdPhoto ? `<img src="${s.mdPhoto}" class="w-full h-full object-cover object-top" alt="Manager">` : '<span class="text-3xl">🎓</span>'}
                 </div>
               </div>
               <div class="space-y-1.5">
@@ -5157,9 +5179,9 @@ const VIEWS = {
               </div>
             </div>
 
-            <div class="p-3.5 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
+            <div class="p-3 rounded-2xl bg-[#f4f8f9] border border-[#dce6ea] flex flex-col justify-between">
               <div>
-                <div class="text-xs font-bold text-[#0d2c34] mb-2">फीस भुगतान QR कोड</div>
+                <div class="text-xs font-bold text-[#0d2c34] mb-1.5">फीस भुगतान QR कोड</div>
                 <div class="h-24 grid place-items-center bg-white rounded-xl border border-[#dce6ea] mb-2 overflow-hidden">
                   ${s.qr ? `<img src="${s.qr}" class="h-20 object-contain" alt="QR">` : '<span class="text-xs text-[#5b727a]">अपलोड नहीं है</span>'}
                 </div>
@@ -6326,6 +6348,8 @@ function saveWebCmsInfo() {
   S.sch.tagline = g('wc_tag');
   S.sch.timing = g('wc_tm');
   S.sch.about = g('wc_ab');
+  S.sch.prName = g('wc_prn');
+  S.sch.prRole = g('wc_prr');
   S.sch.mdName = g('wc_mdn');
   S.sch.mdRole = g('wc_mdr');
   S.sch.mdMsg = g('wc_mdm');
@@ -6338,7 +6362,7 @@ function saveWebCmsInfo() {
 async function uploadWebAsset(inputEl, key) {
   const file = inputEl.files && inputEl.files[0];
   if (!file) return;
-  const maxDim = key === 'heroImg' ? 1200 : key === 'mdPhoto' ? 420 : 340;
+  const maxDim = key === 'heroImg' ? 1400 : (key === 'mdPhoto' || key === 'prPhoto') ? 420 : 340;
   const mime = (key === 'lg' || key === 'qr') ? 'image/png' : 'image/jpeg';
   const dataUrl = await compressImageFile(file, maxDim, 0.8, mime);
   if (!dataUrl) { showToast('फ़ाइल पढ़ने में समस्या आई।', 'error'); return; }
@@ -6725,6 +6749,8 @@ function renderWebsite() {
   const hasFeeData = FR.some(r => feeFor(r[0], r[1]) > 0);
   const teachers = S.sf.filter(f => f.ty !== 'कर्मचारी');
   const filter = webState.courseFilter || 'all';
+  const campusGal = (S.gallery || []).find(g => g.cat && g.cat.includes('परिसर')) || (S.gallery || [])[0];
+  const heroBgImg = s.heroImg || (campusGal ? campusGal.img : '');
 
   const courses = [
     {
@@ -6843,61 +6869,116 @@ function renderWebsite() {
       </div>
     ` : ''}
 
-    <!-- 3. ADMA OFF-WHITE PRESTIGIOUS HERO SECTION (Screenshot 194 Layout) -->
-    <section id="sec-home" class="adma-hero py-10 sm:py-16 px-4">
-      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-        <!-- Left Column: Yellow Accent Circle + Campus/Academic Visual + Circular Red/White Seal Badge -->
-        <div class="lg:col-span-5 relative flex items-center justify-center">
-          <div class="relative w-full max-w-[400px] mx-auto">
+    <!-- 3. ADMA HERO SECTION — ADMIN/SCHOOL BACKGROUND PHOTO + PRINCIPAL & MANAGER PORTRAIT SHOWCASE -->
+    <section id="sec-home" class="relative py-12 sm:py-16 px-4 overflow-hidden" style="background:#001d40;">
+      <!-- Full-bleed Home Page Background: Admin-Uploaded Photo OR School Gallery Photo OR Default College Campus Backdrop -->
+      ${heroBgImg ? `
+        <div class="absolute inset-0 bg-cover bg-center scale-[1.01]" style="background-image:url('${heroBgImg}');"></div>
+        <div class="absolute inset-0" style="background:linear-gradient(125deg, rgba(0,22,52,0.74) 0%, rgba(0,38,84,0.56) 52%, rgba(0,20,48,0.76) 100%);"></div>
+      ` : `
+        <div class="absolute inset-0" style="background:linear-gradient(135deg, #001a3a 0%, #002d62 55%, #001f44 100%);"></div>
+        <!-- Built-in Architectural College Campus Backdrop Illustration (visible until Admin uploads school photo) -->
+        <svg class="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none" viewBox="0 0 1200 540" preserveAspectRatio="xMidYMax slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="455" width="1200" height="85" fill="#f6c927" opacity="0.22"/>
+          <path d="M180 455 V255 H1020 V455 Z" fill="#ffffff" opacity="0.24"/>
+          <path d="M460 255 L600 145 L740 255 Z" fill="#f6c927" opacity="0.45"/>
+          <rect x="575" y="95" width="50" height="55" rx="25" fill="#ffffff" opacity="0.45"/>
+          <line x1="600" y1="52" x2="600" y2="96" stroke="#f6c927" stroke-width="5"/>
+          <rect x="600" y="54" width="42" height="10" fill="#ff9933"/>
+          <rect x="600" y="64" width="42" height="10" fill="#ffffff"/>
+          <rect x="600" y="74" width="42" height="10" fill="#138808"/>
+          <rect x="220" y="285" width="24" height="170" fill="#ffffff" opacity="0.45"/>
+          <rect x="295" y="285" width="24" height="170" fill="#ffffff" opacity="0.45"/>
+          <rect x="370" y="285" width="24" height="170" fill="#ffffff" opacity="0.45"/>
+          <rect x="445" y="285" width="24" height="170" fill="#ffffff" opacity="0.45"/>
+          <rect x="730" y="285" width="24" height="170" fill="#ffffff" opacity="0.45"/>
+          <rect x="805" y="285" width="24" height="170" fill="#ffffff" opacity="0.45"/>
+          <rect x="880" y="285" width="24" height="170" fill="#ffffff" opacity="0.45"/>
+          <rect x="955" y="285" width="24" height="170" fill="#ffffff" opacity="0.45"/>
+          <path d="M535 455 V325 Q600 280 665 325 V455 Z" fill="#001d40" opacity="0.65"/>
+          <circle cx="95" cy="395" r="55" fill="#16a34a" opacity="0.35"/>
+          <rect x="89" y="425" width="12" height="35" fill="#f6c927" opacity="0.3"/>
+          <circle cx="1105" cy="395" r="55" fill="#16a34a" opacity="0.35"/>
+          <rect x="1099" y="425" width="12" height="35" fill="#f6c927" opacity="0.3"/>
+        </svg>
+      `}
+
+      <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-9 items-center relative z-10">
+        <!-- Left Column: Adma Golden-Accent Dual Leadership Showcase (Principal & Manager Photo + Name) -->
+        <div class="lg:col-span-5 relative flex flex-col items-center justify-center">
+          <div class="relative w-full max-w-[440px] mx-auto">
             <!-- Signature Adma Golden Circle Backdrop -->
-            <div class="w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-[#f6c927] mx-auto shadow-inner"></div>
-            <!-- Main Campus Photo or Academic Crest Visual overlapping Yellow Circle -->
-            <div class="absolute inset-0 flex items-center justify-center p-4">
-              ${s.heroImg ? `
-                <div class="w-64 h-64 sm:w-76 sm:h-76 rounded-full overflow-hidden border-[6px] border-white shadow-2xl bg-[#002147]">
-                  <img src="${s.heroImg}" alt="${h(s.n)}" class="w-full h-full object-cover">
+            <div class="w-60 h-60 sm:w-72 sm:h-72 rounded-full bg-[#f6c927]/25 border-2 border-[#f6c927]/40 blur-[0.5px] mx-auto absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none"></div>
+
+            <!-- Principal & Manager Circular Portraits in Same Prestigious Adma Design -->
+            <div class="relative z-10 grid grid-cols-2 gap-4 sm:gap-5 items-start">
+              <!-- 1. प्रधानाचार्य (Principal) -->
+              <div class="flex flex-col items-center text-center">
+                <div class="relative">
+                  <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full p-1.5 bg-gradient-to-br from-[#f6c927] via-[#fde68a] to-[#e63946] shadow-2xl">
+                    <div class="w-full h-full rounded-full overflow-hidden border-[4px] border-white bg-gradient-to-b from-[#002d62] to-[#001836] flex items-center justify-center">
+                      ${s.prPhoto
+                        ? `<img src="${s.prPhoto}" alt="${h(s.prName || 'प्रधानाचार्य')}" class="w-full h-full object-cover object-top">`
+                        : `<div class="flex flex-col items-center justify-center text-white/90 p-2"><span class="text-5xl leading-none">👨‍🏫</span><span class="text-[10px] text-[#f6c927] font-bold mt-1.5">प्रधानाचार्य</span></div>`}
+                    </div>
+                  </div>
                 </div>
-              ` : `
-                <div class="w-60 h-60 sm:w-72 sm:h-72 rounded-full bg-gradient-to-b from-[#002d62] to-[#001836] border-[6px] border-white shadow-2xl flex flex-col items-center justify-center text-center p-5 text-white">
-                  <div class="mb-2">${lgo(86)}</div>
-                  <div class="adma-serif font-bold text-sm sm:text-base text-[#f6c927] leading-snug">${h(s.n)}</div>
-                  <div class="text-[11px] text-[#c5d7ee] mt-1">कक्षा 6 से 12 · विज्ञान व कला</div>
-                  <div class="mt-2.5 px-3 py-0.5 rounded-full bg-[#e63946] text-white text-[10.5px] font-bold">प्रवेश सत्र ${h(s.sess)}</div>
+                <div class="mt-3 bg-white/95 backdrop-blur-sm border-2 border-[#f6c927] rounded-xl px-3 py-2 shadow-xl w-full">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#e63946] text-white text-[10px] font-extrabold tracking-wide mb-0.5">${h(s.prRole ? s.prRole.split('(')[0].trim() : 'प्रधानाचार्य')}</span>
+                  <div class="adma-serif font-extrabold text-xs sm:text-sm text-[#002147] leading-snug">${h(s.prName || 'प्रधानाचार्य महोदय')}</div>
                 </div>
-              `}
+              </div>
+
+              <!-- 2. प्रबंधक (Manager) -->
+              <div class="flex flex-col items-center text-center sm:mt-6">
+                <div class="relative">
+                  <div class="w-36 h-36 sm:w-44 sm:h-44 rounded-full p-1.5 bg-gradient-to-br from-[#e63946] via-[#f6c927] to-[#f6c927] shadow-2xl">
+                    <div class="w-full h-full rounded-full overflow-hidden border-[4px] border-white bg-gradient-to-b from-[#002d62] to-[#001836] flex items-center justify-center">
+                      ${s.mdPhoto
+                        ? `<img src="${s.mdPhoto}" alt="${h(s.mdName || 'प्रबंधक')}" class="w-full h-full object-cover object-top">`
+                        : `<div class="flex flex-col items-center justify-center text-white/90 p-2"><span class="text-5xl leading-none">🎓</span><span class="text-[10px] text-[#f6c927] font-bold mt-1.5">प्रबंधक</span></div>`}
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-3 bg-white/95 backdrop-blur-sm border-2 border-[#e63946] rounded-xl px-3 py-2 shadow-xl w-full">
+                  <span class="inline-block px-2.5 py-0.5 rounded-full bg-[#002d62] text-[#f6c927] text-[10px] font-extrabold tracking-wide mb-0.5">${h(s.mdRole ? s.mdRole.split('(')[0].trim() : 'प्रबंधक')}</span>
+                  <div class="adma-serif font-extrabold text-xs sm:text-sm text-[#002147] leading-snug">${h(s.mdName || 'विकास यादव')}</div>
+                </div>
+              </div>
             </div>
 
-            <!-- Signature Adma Red & White Circular College Seal (Bottom-Left) -->
-            <div class="absolute -bottom-3 left-2 sm:left-0 w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-[#e63946] p-1.5 shadow-xl border-4 border-white flex items-center justify-center">
-              <div class="w-full h-full rounded-full border-2 border-dashed border-white/80 flex flex-col items-center justify-center text-center bg-white text-[#002147] p-1.5">
-                <div class="text-[9px] font-extrabold text-[#e63946] uppercase tracking-wider">U.P. BOARD</div>
-                <div class="text-xl leading-none my-0.5">🏛️</div>
-                <div class="text-[10px] font-extrabold leading-tight text-[#002147]">सत्र ${h(s.sess)}</div>
-                <div class="text-[8.5px] font-bold text-[#526277]">मान्यता प्राप्त</div>
+            <!-- Signature Adma Red & White College Recognition Seal Ribbon -->
+            <div class="relative z-10 mt-5 flex justify-center">
+              <div class="inline-flex items-center gap-2.5 bg-white/95 border-2 border-[#e63946] rounded-full px-4 py-1.5 shadow-xl">
+                <span class="w-7 h-7 rounded-full bg-[#e63946] text-white grid place-items-center text-xs font-extrabold">🏛️</span>
+                <div class="text-left leading-tight">
+                  <div class="text-[10.5px] font-extrabold text-[#002147]">U.P. Board मान्यता प्राप्त · सत्र ${h(s.sess)}</div>
+                  <div class="text-[10px] font-semibold text-[#526277]">कक्षा 6 से 12 (विज्ञान एवं कला वर्ग)</div>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Right Column: Eyebrow + Rotating Circular Stamp + Bold Navy Serif Heading + Red & Yellow CTAs -->
+        <!-- Right Column: Eyebrow + Rotating Circular Stamp + Bold Serif Heading + Red & Yellow CTAs + Notice Board -->
         <div class="lg:col-span-7 relative">
           <div class="flex items-start justify-between gap-4">
             <div class="flex-1">
-              <div class="text-xs sm:text-sm font-bold text-[#e63946] tracking-wide mb-2">
+              <div class="inline-block px-3 py-1 rounded bg-[#e63946] text-white text-xs font-extrabold tracking-wide mb-3 shadow">
                 ${h(s.aff)} · सत्र ${h(s.sess)}
               </div>
-              <h1 class="adma-serif text-3xl sm:text-5xl lg:text-[50px] font-black text-[#002147] leading-[1.18] mb-4">
+              <h1 class="adma-serif text-3xl sm:text-5xl lg:text-[48px] font-black text-white leading-[1.18] mb-4 drop-shadow">
                 ${h(s.tagline || 'शिक्षा, संस्कार एवं अनुशासन के साथ उज्ज्वल भविष्य का निर्माण')}
               </h1>
             </div>
 
-            <!-- Signature Rotating Circular Text Stamp (Screenshot 194) -->
+            <!-- Signature Rotating Circular Text Stamp -->
             <div class="hidden sm:flex relative w-28 h-28 shrink-0 items-center justify-center">
               <svg class="adma-stamp-spin w-full h-full" viewBox="0 0 120 120">
                 <defs>
                   <path id="admaCirclePath" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0"/>
                 </defs>
-                <text fill="#002147" font-size="9.2" font-weight="700" letter-spacing="1.8">
+                <text fill="#f6c927" font-size="9.2" font-weight="700" letter-spacing="1.8">
                   <textPath href="#admaCirclePath">★ EXCELLENCE IN EDUCATION · U.P. BOARD · ${h(s.sess)} ★</textPath>
                 </text>
               </svg>
@@ -6905,23 +6986,23 @@ function renderWebsite() {
             </div>
           </div>
 
-          <p class="text-sm sm:text-base text-[#526277] leading-relaxed mb-6 max-w-2xl">
+          <p class="text-sm sm:text-base text-[#e2ecf8] leading-relaxed mb-6 max-w-2xl drop-shadow-sm">
             ${h(s.about || '')}
           </p>
 
-          <!-- Adma Dual Primary CTA Row (Screenshot 194: Red Button + Yellow Play Circle Link) -->
+          <!-- Adma Dual Primary CTA Row -->
           <div class="flex flex-wrap items-center gap-4 sm:gap-6 mb-7">
             <a href="#sec-admission" class="adma-btn-red">
               <span>ऑनलाइन प्रवेश आवेदन</span><span>→</span>
             </a>
-            <button onclick="openPortalLogin('student')" class="adma-play-btn">
+            <button onclick="openPortalLogin('student')" class="adma-play-btn !text-white hover:!text-[#f6c927]">
               <span class="adma-play-circle">▶</span>
               <span>छात्र / शिक्षक पोर्टल लॉगिन →</span>
             </button>
           </div>
 
           <!-- Compact Live Notice Board Panel inside Hero -->
-          <div class="bg-white border border-[#dce4ef] rounded-xl shadow-md overflow-hidden">
+          <div class="bg-white/95 backdrop-blur-md border border-white/30 rounded-xl shadow-2xl overflow-hidden">
             <div class="bg-[#002d62] text-white px-4 py-2.5 flex items-center justify-between">
               <div class="font-bold text-xs sm:text-sm flex items-center gap-2">📢 नवीनतम सूचना पट्ट (Notice Board)</div>
               <span class="text-[10.5px] bg-[#f6c927] text-[#002147] px-2.5 py-0.5 rounded font-extrabold">${notices.length} सूचनाएँ</span>
