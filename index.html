@@ -299,7 +299,7 @@
     @media print {
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       body { background: #ffffff !important; margin: 0 !important; padding: 0 !important; }
-      #website-view, #festival-top-banner, #festival-overlay, #gallery-lightbox, #stu360-modal, #erp-mob-bar, .lp-float-actions, #app, #toast-box, #confirm-modal { display: none !important; }
+      #website-view, #help-view, #festival-top-banner, #festival-overlay, #gallery-lightbox, #stu360-modal, #erp-mob-bar, .lp-float-actions, #app, #toast-box, #confirm-modal { display: none !important; }
       #pp { display: block !important; width: 100% !important; }
       .doc { margin: 0 auto 10px !important; box-shadow: none !important; max-width: 100% !important; }
       .doc-slip { margin-bottom: 10px !important; }
@@ -778,6 +778,9 @@
 
   <!-- Public College Website Shell -->
   <div id="website-view"></div>
+
+  <!-- UP Board Student Help, Math/Subject Solver, Research & Education News Page -->
+  <div id="help-view" style="display:none;min-height:100vh;background:#f4f7fb;"></div>
 
   <!-- Main ERP Application Shell (toggled seamlessly with Website) -->
   <div id="app" style="display:none;">
@@ -1539,13 +1542,15 @@ const STUDENT_NAV = [
   ['scert', '📜', 'TC / चरित्र / बोनाफाइड'],
   ['sfee', '💰', 'फीस विवरण व रसीद'],
   ['shw', '📘', 'होमवर्क व स्टडी मटेरियल'],
-  ['stt', '🗓️', 'समय सारिणी व परीक्षा']
+  ['stt', '🗓️', 'समय सारिणी व परीक्षा'],
+  ['uphelp', '🧠', 'UP Board छात्र सहायता']
 ];
 
 let cur = 'dash';
 let AUTH = null; // Strictly null until Admin / Teacher / Student logs in with ID & Password
 let PREVIEW = { role: null, uid: null, sid: null }; // Admin preview mode (only usable after Admin login)
 let loginTab = 'mgr'; // 'mgr' | 'teacher' | 'student'
+let loginOnlyRole = 'mgr'; // Lock login view so Admin ERP Login shows ONLY Admin panel login
 let sidebarNarrow = false;
 
 try {
@@ -1559,7 +1564,7 @@ try {
 const pv = {
   al: 'सभी', slCl: '', search: '', ed: null,
   impRows: [], impMode: 'bulk', pdfRawText: '', impFileName: '', pendingAutoFill: null,
-  fc: 'सभी', ep: null,
+  fc: '', showFeeStruct: false, ep: null,
   ex: 'वार्षिक', mc: '10', ms: 'सभी',
   t: 'rc', cl: '10', sid: 'all', rcFmt: '1', on: 0,
   ct: 'bon', ccl: '10', csid: 'all', xd: today(), xr: 'अभिभावक के अनुरोध पर',
@@ -1568,7 +1573,7 @@ const pv = {
   pm: today().slice(0, 7), pwd: 26,
   dc2: 'सभी', wt: 'fee', wc: 'सभी', we: 'वार्षिक', wm: '', wmk: '',
   pc: '9', pt: '10', sc: '10', ee: 'वार्षिक', ec: '10',
-  sad: today(), sac: '10', hwc: '10',
+  sad: today(), sac: '', hwc: '10',
   lgnStuCl: 'सभी', sresEx: 'वार्षिक', sresFmt: '1', scertType: 'tc',
   webTab: 'info', edNotice: null, galCat: 'सभी',
   udCl: 'सभी', upCl: '10'
@@ -1662,35 +1667,8 @@ function switchAdminPreview(targetRole) {
 }
 
 function renderRoleSwitcherBar() {
-  if (!AUTH || AUTH.role !== 'mgr') return '';
-  const r = effRole();
-  const teachers = S.sf.filter(f => f.ty !== 'कर्मचारी');
-  return `
-    <div class="lp-role-bar">
-      <button class="lp-role-pill ${r === 'mgr' ? 'active' : ''}" onclick="switchAdminPreview('mgr')">
-        <span class="lp-role-icon ${r === 'mgr' ? 'bg-[#166f82] text-white' : 'bg-[#e2edf0] text-[#0d2c34]'}">📊</span>
-        <span>एडमिन डैशबोर्ड</span>
-      </button>
-      <button class="lp-role-pill ${r === 'teacher' ? 'active' : ''}" onclick="switchAdminPreview('teacher')">
-        <span class="lp-role-icon ${r === 'teacher' ? 'bg-[#f8d25c] text-[#0d2c34]' : 'bg-[#fdf2cc] text-[#0d2c34]'}">👨‍🏫</span>
-        <span>शिक्षक डैशबोर्ड</span>
-      </button>
-      <button class="lp-role-pill ${r === 'student' ? 'active' : ''}" onclick="switchAdminPreview('student')">
-        <span class="lp-role-icon ${r === 'student' ? 'bg-[#f48c6a] text-[#0d2c34]' : 'bg-[#fde4da] text-[#0d2c34]'}">🧑‍🎓</span>
-        <span>विद्यार्थी डैशबोर्ड</span>
-      </button>
-      ${r === 'teacher' && teachers.length ? `
-        <select class="erp-select !w-auto !py-1.5 !text-xs !rounded-xl" onchange="PREVIEW.uid=this.value;const c=getTeacherClasses(this.value);if(c.length){pv.al=c[0];pv.mc=c[0];pv.cl=c[0];pv.ccl=c[0];pv.sac=c[0];pv.hwc=c[0];}go(cur)">
-          ${teachers.map(f => `<option value="${f.id}" ${f.id === effTeacherId() ? 'selected' : ''}>प्रीव्यू: ${h(f.name)} (${ctOf(f.id)})</option>`).join('')}
-        </select>
-      ` : ''}
-      ${r === 'student' && S.st.length ? `
-        <select class="erp-select !w-auto !py-1.5 !text-xs !rounded-xl" onchange="PREVIEW.sid=this.value;go(cur)">
-          ${S.st.map(s => `<option value="${s.id}" ${s.id === effStudentId() ? 'selected' : ''}>प्रीव्यू: ${h(s.name)} (कक्षा ${s.cl} · SR ${s.sr})</option>`).join('')}
-        </select>
-      ` : ''}
-    </div>
-  `;
+  // Admin panel strictly shows ONLY Admin panel (no Teacher/Student switcher)
+  return '';
 }
 
 function handleGlobalSearch(q) {
@@ -1889,7 +1867,7 @@ function go(viewId) {
       if (!cls.includes(pv.mc)) pv.mc = cls[0];
       if (!cls.includes(pv.cl)) { pv.cl = cls[0]; pv.sid = 'all'; }
       if (!cls.includes(pv.ccl)) { pv.ccl = cls[0]; pv.csid = 'all'; }
-      if (!cls.includes(pv.sac)) pv.sac = cls[0];
+      if (pv.sac && !cls.includes(pv.sac)) pv.sac = '';
       if (!cls.includes(pv.hwc)) pv.hwc = cls[0];
       if (!cls.includes(pv.sc)) pv.sc = cls[0];
       if (pv.al !== 'सभी' && !cls.includes(pv.al)) pv.al = 'सभी';
@@ -1942,8 +1920,10 @@ function renderSidebar() {
 
 function openPortalLogin(tab = 'mgr') {
   loginTab = tab;
+  loginOnlyRole = tab;
   webState.mode = 'erp';
   document.getElementById('website-view').style.display = 'none';
+  const hv = document.getElementById('help-view'); if (hv) hv.style.display = 'none';
   document.getElementById('app').style.display = '';
   try { history.replaceState(null, '', '#erp'); } catch (e) {}
   renderLoginScreen();
@@ -1952,12 +1932,19 @@ function openPortalLogin(tab = 'mgr') {
 function renderLoginScreen() {
   document.getElementById('sidebar').innerHTML = '';
   renderMobileBottomBar();
-  const placeholderId = loginTab === 'teacher' ? 'जैसे T101' : loginTab === 'student' ? 'जैसे STU1001 या SR नंबर' : 'admin';
-  const hint = loginTab === 'teacher'
+  const activeMode = loginOnlyRole || loginTab || 'mgr';
+  loginTab = activeMode;
+  const titleMap = {
+    mgr: '🛡️ एडमिन पैनल लॉगिन (Admin Login)',
+    teacher: '👨‍🏫 शिक्षक पोर्टल लॉगिन (Teacher Login)',
+    student: '🧑‍🎓 विद्यार्थी पोर्टल लॉगिन (Student Login)'
+  };
+  const placeholderId = activeMode === 'teacher' ? 'जैसे T101' : activeMode === 'student' ? 'जैसे STU1001 या SR नंबर' : 'admin';
+  const hint = activeMode === 'teacher'
     ? 'कक्षाध्यापक अपनी आवंटित Teacher ID (जैसे T101) और पासवर्ड से लॉगिन करें। केवल आपकी आवंटित कक्षा का डेटा दिखेगा।'
-    : loginTab === 'student'
+    : activeMode === 'student'
     ? 'विद्यार्थी अपनी Student ID (जैसे STU1001 या SR नंबर) और पासवर्ड (डिफ़ॉल्ट: जन्म तिथि DDMMYYYY) से लॉगिन करें।'
-    : 'प्रबंधक / प्रधानाचार्य अपनी एडमिन ID और पासवर्ड से संपूर्ण ERP पोर्टल में लॉगिन करें।';
+    : 'केवल अधिकृत प्रबंधक / प्रधानाचार्य (Admin) अपनी एडमिन ID और पासवर्ड से एडमिन पैनल में लॉगिन करें।';
 
   document.getElementById('main-view').innerHTML = `
     <div class="max-w-md mx-auto mt-6 sm:mt-10">
@@ -1967,19 +1954,12 @@ function renderLoginScreen() {
         <p class="text-xs text-[#5b727a]">${h(S.sch.a)} · सत्र ${h(S.sch.sess)}</p>
       </div>
       <div class="erp-card !p-6">
-        <h2 class="text-lg font-extrabold text-[#0d2c34] mb-3 text-center">पोर्टल लॉगिन (Portal Login)</h2>
-        <!-- 3 Role Tabs -->
-        <div class="grid grid-cols-3 gap-1.5 p-1 bg-[#edf3f5] rounded-2xl mb-4">
-          <button onclick="loginTab='mgr';renderLoginScreen()" class="py-2 rounded-xl text-xs font-bold cursor-pointer border-0 transition ${loginTab === 'mgr' ? 'bg-[#0d2c34] text-[#f8d25c] shadow-sm' : 'bg-transparent text-[#0d2c34]'}">🛡️ एडमिन</button>
-          <button onclick="loginTab='teacher';renderLoginScreen()" class="py-2 rounded-xl text-xs font-bold cursor-pointer border-0 transition ${loginTab === 'teacher' ? 'bg-[#0d2c34] text-[#f8d25c] shadow-sm' : 'bg-transparent text-[#0d2c34]'}">👨‍🏫 शिक्षक</button>
-          <button onclick="loginTab='student';renderLoginScreen()" class="py-2 rounded-xl text-xs font-bold cursor-pointer border-0 transition ${loginTab === 'student' ? 'bg-[#0d2c34] text-[#f8d25c] shadow-sm' : 'bg-transparent text-[#0d2c34]'}">🧑‍🎓 विद्यार्थी</button>
-        </div>
+        <h2 class="text-lg font-extrabold text-[#0d2c34] mb-3 text-center">${titleMap[activeMode]}</h2>
         <p class="text-xs text-[#5b727a] bg-[#f4f8f9] border border-[#dce6ea] rounded-xl p-2.5 mb-4">${hint}</p>
         <div class="space-y-3">
           <div><label class="erp-label">लॉगिन ID</label><input id="lu" class="erp-input" placeholder="${placeholderId}"></div>
           <div><label class="erp-label">पासवर्ड</label><input id="lp" type="password" class="erp-input" placeholder="पासवर्ड भरें" onkeydown="if(event.key==='Enter')doLogin()"></div>
           <button class="btn-primary w-full justify-center !py-2.5" onclick="doLogin()">🔓 लॉगिन करें</button>
-
           <button class="btn-outline w-full justify-center" onclick="openWebsite()">← कॉलेज वेबसाइट पर वापस जाएँ</button>
         </div>
       </div>
@@ -2001,14 +1981,7 @@ function doLogin() {
       showToast('एडमिन पोर्टल में स्वागत है!', 'success');
       go('dash'); return;
     }
-    // Also allow clerk login from admin tab
-    const clk = S.sf.find(f => f.ty === 'कर्मचारी' && f.lg && f.lg.u.toLowerCase() === u && f.lg.p === p);
-    if (clk) {
-      AUTH = { role: 'clerk', uid: clk.id, name: clk.name };
-      try { sessionStorage.setItem('erp_sess_v1', JSON.stringify(AUTH)); } catch (e) {}
-      showToast(`स्वागत है, ${clk.name}!`, 'success');
-      go('dash'); return;
-    }
+
     showToast('एडमिन ID या पासवर्ड गलत है!', 'error');
     return;
   }
@@ -3567,100 +3540,135 @@ const VIEWS = {
 
   /* ---------------- 3. FEE MANAGEMENT ---------------- */
   fee() {
-    const list = S.st.filter(s => pv.fc === 'सभी' || s.cl === pv.fc);
+    const fc = pv.fc || '';
+    const list = fc ? S.st.filter(s => s.cl === fc) : [];
     const editP = pv.ep ? S.pay.find(p => p.id === pv.ep) : null;
     const FR = [['6'], ['7'], ['8'], ['9'], ['10'], ['11', 'विज्ञान वर्ग'], ['11', 'कला वर्ग'], ['12', 'विज्ञान वर्ग'], ['12', 'कला वर्ग']];
+    const classReceipts = fc ? S.pay.slice().reverse().filter(p => (S.st.find(s => s.id === p.sid)?.cl === fc)) : [];
+
     return `
-      <h2 class="text-xl font-bold border-l-4 border-[#166f82] pl-2.5 mb-3">फीस प्रबंधन</h2>
+      <h2 class="text-xl font-bold border-l-4 border-[#002d62] pl-2.5 mb-3">फीस प्रबंधन</h2>
 
-      ${editP ? `
-        <div class="erp-card border-l-4 !border-l-[#166f82]">
-          <h3 class="font-bold mb-2">✏️ रसीद #${editP.rc} संशोधन (${h(sName(editP.sid))})</h3>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div><label class="erp-label">राशि (₹)</label><input id="ea" type="number" class="erp-input" value="${editP.amt}"></div>
-            <div><label class="erp-label">माह/मद</label><select id="em" class="erp-select">${MONTHS_FEE.map(m => `<option ${m === editP.m ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
-            <div><label class="erp-label">माध्यम</label><select id="ed" class="erp-select">${['नकद', 'UPI', 'चेक'].map(m => `<option ${m === editP.mode ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
-            <div><label class="erp-label">तिथि</label><input id="edt" type="date" class="erp-input" value="${editP.date}"></div>
-          </div>
-          <div class="mt-3 flex gap-2">
-            <button class="btn-primary" onclick="updatePayment()">सुरक्षित करें</button>
-            <button class="btn-outline" onclick="pv.ep=null;go('fee')">रद्द करें</button>
-          </div>
-        </div>
-      ` : ''}
-
+      <!-- Class Picker Card -->
       <div class="erp-card">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h3 class="font-bold">💰 फीस जमा करें</h3>
-          <select class="erp-select !w-auto" onchange="pv.fc=this.value;go('fee')">
-            <option value="सभी" ${pv.fc === 'सभी' ? 'selected' : ''}>सभी कक्षाएँ</option>
-            ${CL.map(c => `<option value="${c}" ${pv.fc === c ? 'selected' : ''}>कक्षा ${c}</option>`).join('')}
-          </select>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div><label class="erp-label">विद्यार्थी चुनें</label><select id="fs" class="erp-select">${list.map(s => `<option value="${s.id}">${h(s.name)} (कक्षा ${s.cl} · बकाया ₹${due(s)})</option>`).join('')}</select></div>
-          <div><label class="erp-label">राशि (₹)</label><input id="fa" type="number" class="erp-input" placeholder="जैसे 1000"></div>
-          <div><label class="erp-label">माह / मद</label><select id="fm" class="erp-select">${MONTHS_FEE.map(m => `<option>${m}</option>`).join('')}</select></div>
-          <div><label class="erp-label">माध्यम</label><select id="fd" class="erp-select"><option>नकद</option><option>UPI</option><option>चेक</option></select></div>
-        </div>
-        <button class="btn-primary mt-3" onclick="addPayment()">✅ फीस जमा करें</button>
-      </div>
-
-      ${S.sch.qr ? `
-        <div class="erp-card flex items-center gap-4">
-          <img src="${S.sch.qr}" class="w-24 h-24 object-contain border rounded-lg p-1" alt="QR">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-3">
           <div>
-            <div class="font-bold">फीस भुगतान QR कोड</div>
-            <div class="text-xs text-[#5b727a] mb-2">अभिभावक इसे स्कैन करके फीस जमा कर सकते हैं।</div>
-            <button class="btn-outline !text-xs !py-1" onclick="printHTML('<div class=\\'doc\\'>'+docHeaderOrange('फीस भुगतान QR कोड','')+'<div style=\\'text-align:center;margin:24px;\\'><img src=\\'${S.sch.qr}\\' style=\\'width:300px;margin:auto;\\'><p style=\\'margin-top:12px;\\'>स्कैन करके फीस जमा करें और रसीद कार्यालय से प्राप्त करें।</p></div></div>')">🖨️ QR प्रिंट</button>
+            <label class="erp-label">कक्षा चुनें (फीस सूची व रसीदें देखने के लिए अनिवार्य) *</label>
+            <select class="erp-select !w-56 font-bold" onchange="pv.fc=this.value;pv.ep=null;go('fee')">
+              <option value="" ${!fc ? 'selected' : ''}>— कृपया कक्षा चुनें —</option>
+              ${CL.map(c => `<option value="${c}" ${fc === c ? 'selected' : ''}>कक्षा ${c} (${S.st.filter(s => s.cl === c).length} विद्यार्थी)</option>`).join('')}
+            </select>
           </div>
+          ${fc ? `<button class="text-xs font-bold text-[#e63946] bg-transparent border-0 cursor-pointer" onclick="pv.fc='';pv.ep=null;go('fee')">✕ कक्षा सूची बंद करें</button>` : ''}
         </div>
-      ` : ''}
-
-      <div class="erp-card">
-        <h3 class="font-bold mb-2">विद्यार्थी फीस विवरण (Ledger)</h3>
-        <div class="tbl-wrap">
-          <table class="erp-tbl">
-            <thead><tr><th>नाम</th><th>कक्षा</th><th>वार्षिक फीस</th><th>पिछला बकाया</th><th>जमा</th><th>शेष बकाया</th></tr></thead>
-            <tbody>
-              ${list.map(s => `<tr><td class="font-semibold">${h(s.name)}</td><td>${s.cl}</td><td>₹${s.fee}</td><td>₹${s.pdue || 0}</td><td class="text-green-700 font-semibold">₹${paid(s.id)}</td><td class="text-red-600 font-bold">₹${due(s)}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-[#5b727a] py-4">कोई विद्यार्थी नहीं</td></tr>'}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="erp-card">
-        <h3 class="font-bold mb-2">जमा रसीदें (Receipts)</h3>
-        <div class="tbl-wrap">
-          <table class="erp-tbl">
-            <thead><tr><th>रसीद नं.</th><th>तिथि</th><th>विद्यार्थी</th><th>मद</th><th>माध्यम</th><th>राशि</th><th>कार्य</th></tr></thead>
-            <tbody>
-              ${S.pay.slice().reverse().filter(p => pv.fc === 'सभी' || (S.st.find(s => s.id === p.sid)?.cl === pv.fc)).map(p => `
-                <tr>
-                  <td>#${p.rc}</td><td>${dm(p.date)}</td><td>${h(sName(p.sid) || 'हटाया गया')}</td>
-                  <td>${h(p.m)}</td><td>${h(p.mode)}</td><td class="font-bold text-green-700">₹${p.amt}</td>
-                  <td class="whitespace-nowrap">
-                    <button class="btn-outline !text-xs !py-1 !px-2" onclick="printReceipt('${p.id}')">🖨️ प्रिंट</button>
-                    <button class="btn-outline !text-xs !py-1 !px-2" onclick="pv.ep='${p.id}';go('fee')">✏️</button>
-                    <button class="text-red-600 text-xs font-bold px-1.5" onclick="deletePayment('${p.id}')">🗑️</button>
-                  </td>
-                </tr>
-              `).join('') || '<tr><td colspan="7" class="text-center text-[#5b727a] py-4">अभी कोई रसीद नहीं</td></tr>'}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="erp-card">
-        <h3 class="font-bold mb-2">कक्षा-वार वार्षिक फीस तय करें</h3>
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
-          ${FR.map(r => {
-            const k = r[1] ? r[0] + '|' + r[1] : r[0];
-            return `<div><label class="erp-label">कक्षा ${r[0]}${r[1] ? ' (' + r[1] + ')' : ''}</label><input type="number" class="erp-input" data-fr="${k}" value="${feeFor(r[0], r[1]) || ''}"></div>`;
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-[#e7eef3]">
+          ${CL.map(c => {
+            const cnt = S.st.filter(s => s.cl === c).length;
+            const act = fc === c;
+            return `<button onclick="pv.fc='${c}';pv.ep=null;go('fee')" class="px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition ${act ? 'bg-[#002d62] text-[#f6c927] border-[#002d62] shadow-sm' : 'bg-[#f4f8fb] text-[#002147] border-[#d4dfec] hover:border-[#002d62]'}">कक्षा ${c} <span class="opacity-80">(${cnt})</span></button>`;
           }).join('')}
         </div>
-        <label class="flex items-center gap-2 text-xs mt-3"><input type="checkbox" id="fap"> मौजूदा विद्यार्थियों की फीस भी अपडेट करें</label>
-        <button class="btn-primary mt-2" onclick="saveFeeStructure()">फीस संरचना सुरक्षित करें</button>
+      </div>
+
+      ${!fc ? `
+        <div class="erp-card text-center py-12 bg-[#f8fafd]">
+          <div class="text-5xl mb-3">💰📋</div>
+          <h3 class="text-lg font-extrabold text-[#002147] mb-1">फीस विवरण देखने के लिए पहले कक्षा चुनें</h3>
+          <p class="text-sm text-[#526277] m-0">कृपया ऊपर से किसी एक कक्षा (कक्षा 6 से 12) का चयन करें — कक्षा चुनने पर ही फीस जमा फॉर्म, विद्यार्थी फीस विवरण और रसीद सूची दिखाई जाएगी।</p>
+        </div>
+      ` : `
+        ${editP ? `
+          <div class="erp-card border-l-4 !border-l-[#166f82]">
+            <h3 class="font-bold mb-2">✏️ रसीद #${editP.rc} संशोधन (${h(sName(editP.sid))})</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div><label class="erp-label">राशि (₹)</label><input id="ea" type="number" class="erp-input" value="${editP.amt}"></div>
+              <div><label class="erp-label">माह/मद</label><select id="em" class="erp-select">${MONTHS_FEE.map(m => `<option ${m === editP.m ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+              <div><label class="erp-label">माध्यम</label><select id="ed" class="erp-select">${['नकद', 'UPI', 'चेक'].map(m => `<option ${m === editP.mode ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+              <div><label class="erp-label">तिथि</label><input id="edt" type="date" class="erp-input" value="${editP.date}"></div>
+            </div>
+            <div class="mt-3 flex gap-2">
+              <button class="btn-primary" onclick="updatePayment()">सुरक्षित करें</button>
+              <button class="btn-outline" onclick="pv.ep=null;go('fee')">रद्द करें</button>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="erp-card">
+          <h3 class="font-bold mb-3">💰 फीस जमा करें — कक्षा ${fc}</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div><label class="erp-label">विद्यार्थी चुनें</label><select id="fs" class="erp-select">${list.map(s => `<option value="${s.id}">${h(s.name)} (SR ${s.sr} · बकाया ₹${due(s)})</option>`).join('') || '<option value="">इस कक्षा में विद्यार्थी नहीं</option>'}</select></div>
+            <div><label class="erp-label">राशि (₹)</label><input id="fa" type="number" class="erp-input" placeholder="जैसे 1000"></div>
+            <div><label class="erp-label">माह / मद</label><select id="fm" class="erp-select">${MONTHS_FEE.map(m => `<option>${m}</option>`).join('')}</select></div>
+            <div><label class="erp-label">माध्यम</label><select id="fd" class="erp-select"><option>नकद</option><option>UPI</option><option>चेक</option></select></div>
+          </div>
+          <button class="btn-primary mt-3" onclick="addPayment()">✅ फीस जमा करें</button>
+        </div>
+
+        ${S.sch.qr ? `
+          <div class="erp-card flex items-center gap-4">
+            <img src="${S.sch.qr}" class="w-24 h-24 object-contain border rounded-lg p-1" alt="QR">
+            <div>
+              <div class="font-bold">फीस भुगतान QR कोड</div>
+              <div class="text-xs text-[#5b727a] mb-2">अभिभावक इसे स्कैन करके फीस जमा कर सकते हैं।</div>
+              <button class="btn-outline !text-xs !py-1" onclick="printHTML('<div class=\'doc\'>'+docHeaderOrange('फीस भुगतान QR कोड','')+'<div style=\'text-align:center;margin:24px;\'><img src=\'${S.sch.qr}\' style=\'width:300px;margin:auto;\'><p style=\'margin-top:12px;\'>स्कैन करके फीस जमा करें और रसीद कार्यालय से प्राप्त करें।</p></div></div>')">🖨️ QR प्रिंट</button>
+            </div>
+          </div>
+        ` : ''}
+
+        <div class="erp-card">
+          <h3 class="font-bold mb-2">विद्यार्थी फीस विवरण (कक्षा ${fc} · कुल ${list.length})</h3>
+          <div class="tbl-wrap">
+            <table class="erp-tbl">
+              <thead><tr><th>SR</th><th>नाम</th><th>वार्षिक फीस</th><th>पिछला बकाया</th><th>जमा</th><th>शेष बकाया</th></tr></thead>
+              <tbody>
+                ${list.map(s => `<tr><td class="font-bold">${s.sr}</td><td class="font-semibold">${h(s.name)}</td><td>₹${s.fee}</td><td>₹${s.pdue || 0}</td><td class="text-green-700 font-semibold">₹${paid(s.id)}</td><td class="text-red-600 font-bold">₹${due(s)}</td></tr>`).join('') || '<tr><td colspan="6" class="text-center text-[#5b727a] py-4">इस कक्षा में कोई विद्यार्थी नहीं</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="erp-card">
+          <h3 class="font-bold mb-2">जमा रसीदें — कक्षा ${fc} (${classReceipts.length})</h3>
+          <div class="tbl-wrap">
+            <table class="erp-tbl">
+              <thead><tr><th>रसीद नं.</th><th>तिथि</th><th>विद्यार्थी</th><th>मद</th><th>माध्यम</th><th>राशि</th><th>कार्य</th></tr></thead>
+              <tbody>
+                ${classReceipts.map(p => `
+                  <tr>
+                    <td>#${p.rc}</td><td>${dm(p.date)}</td><td>${h(sName(p.sid) || 'हटाया गया')}</td>
+                    <td>${h(p.m)}</td><td>${h(p.mode)}</td><td class="font-bold text-green-700">₹${p.amt}</td>
+                    <td class="whitespace-nowrap">
+                      <button class="btn-outline !text-xs !py-1 !px-2" onclick="printReceipt('${p.id}')">🖨️ प्रिंट</button>
+                      <button class="btn-outline !text-xs !py-1 !px-2" onclick="pv.ep='${p.id}';go('fee')">✏️</button>
+                      <button class="text-red-600 text-xs font-bold px-1.5" onclick="deletePayment('${p.id}')">🗑️</button>
+                    </td>
+                  </tr>
+                `).join('') || '<tr><td colspan="7" class="text-center text-[#5b727a] py-4">इस कक्षा की अभी कोई रसीद नहीं</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `}
+
+      <!-- Class-Wise Annual Fee Structure (Shown ONLY when checkbox is ticked) -->
+      <div class="erp-card border-2 ${pv.showFeeStruct ? '!border-[#002d62]/30 bg-[#f8fafd]' : '!border-[#dde3ec]'}">
+        <label class="flex items-center gap-2.5 font-bold text-sm sm:text-base text-[#002147] cursor-pointer select-none">
+          <input type="checkbox" class="w-4 h-4 accent-[#002d62]" ${pv.showFeeStruct ? 'checked' : ''} onchange="pv.showFeeStruct=this.checked;go('fee')">
+          <span>⚙️ कक्षा-वार वार्षिक फीस तय करें</span>
+          <span class="text-xs font-normal text-[#526277]">(${pv.showFeeStruct ? 'खुला है — बंद करने हेतु अनटिक करें' : 'खोलने के लिए यहाँ टिक करें'})</span>
+        </label>
+        ${pv.showFeeStruct ? `
+          <div class="mt-4 pt-3 border-t border-[#dde3ec]">
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+              ${FR.map(r => {
+                const k = r[1] ? r[0] + '|' + r[1] : r[0];
+                return `<div><label class="erp-label">कक्षा ${r[0]}${r[1] ? ' (' + r[1] + ')' : ''}</label><input type="number" class="erp-input bg-white" data-fr="${k}" value="${feeFor(r[0], r[1]) || ''}"></div>`;
+              }).join('')}
+            </div>
+            <label class="flex items-center gap-2 text-xs mt-3 cursor-pointer"><input type="checkbox" id="fap"> मौजूदा विद्यार्थियों की फीस भी अपडेट करें</label>
+            <button class="btn-primary mt-2.5" onclick="saveFeeStructure()">💾 फीस संरचना सुरक्षित करें</button>
+          </div>
+        ` : ''}
       </div>
     `;
   },
@@ -4304,7 +4312,7 @@ const VIEWS = {
                   <td><input id="tp_${f.id}" class="erp-input !w-28 !py-1 !text-xs" value="${h(f.lg?.p || '')}" placeholder="पासवर्ड"></td>
                   <td class="whitespace-nowrap">
                     <button class="btn-primary !text-xs !py-1 !px-2.5" onclick="saveSingleStaffAuth('${f.id}')">💾 सेव</button>
-                    ${f.ty !== 'कर्मचारी' ? `<button class="btn-outline !text-xs !py-1 !px-2.5" onclick="PREVIEW={role:'teacher',uid:'${f.id}',sid:null};go('tdash')">👁️ डैशबोर्ड</button>` : ''}
+                    
                   </td>
                 </tr>
               `).join('') || '<tr><td colspan="5" class="text-center text-[#5b727a] py-4">पहले स्टाफ प्रबंधन में शिक्षक जोड़ें।</td></tr>'}
@@ -4344,7 +4352,7 @@ const VIEWS = {
                     <td><input id="sp_${s.id}" class="erp-input !w-28 !py-1 !text-xs" value="${h(cr.p)}"></td>
                     <td class="whitespace-nowrap">
                       <button class="btn-primary !text-xs !py-1 !px-2.5" onclick="saveSingleStudentAuth('${s.id}')">💾 सेव</button>
-                      <button class="btn-outline !text-xs !py-1 !px-2.5" onclick="PREVIEW={role:'student',uid:null,sid:'${s.id}'};go('sdash')">👁️ डैशबोर्ड</button>
+                      
                     </td>
                   </tr>
                 `;
@@ -4527,49 +4535,83 @@ const VIEWS = {
   satt() {
     const cls = activeClasses();
     if (!cls.length) return '<div class="erp-card text-sm text-[#5b727a]">आपको कोई कक्षा आवंटित नहीं है।</div>';
-    if (!cls.includes(pv.sac)) pv.sac = cls[0];
+    if (pv.sac && !cls.includes(pv.sac)) pv.sac = '';
     const d = pv.sad, c = pv.sac;
-    const list = S.st.filter(s => s.cl === c);
+    const list = c ? S.st.filter(s => s.cl === c) : [];
     const dayMap = (S.sa || {})[d] || {};
     return `
-      <h2 class="text-xl font-bold border-l-4 border-[#166f82] pl-2.5 mb-3">विद्यार्थी दैनिक उपस्थिति (Student Attendance)</h2>
+      <h2 class="text-xl font-bold border-l-4 border-[#002d62] pl-2.5 mb-3">विद्यार्थी दैनिक उपस्थिति (Student Attendance)</h2>
+
+      <!-- Class Picker Card -->
       <div class="erp-card">
-        <div class="flex flex-wrap items-end justify-between gap-3 mb-4">
+        <div class="flex flex-wrap items-end justify-between gap-3 mb-3">
           <div class="flex flex-wrap items-end gap-3">
-            <div><label class="erp-label">कक्षा चुनें</label><select class="erp-select !w-auto" onchange="pv.sac=this.value;go('satt')">${cls.map(x => `<option value="${x}" ${x === c ? 'selected' : ''}>कक्षा ${x}</option>`).join('')}</select></div>
+            <div>
+              <label class="erp-label">कक्षा चुनें (उपस्थिति सूची देखने के लिए अनिवार्य) *</label>
+              <select class="erp-select !w-52 font-bold" onchange="pv.sac=this.value;go('satt')">
+                <option value="" ${!c ? 'selected' : ''}>— कृपया कक्षा चुनें —</option>
+                ${cls.map(x => `<option value="${x}" ${x === c ? 'selected' : ''}>कक्षा ${x} (${S.st.filter(s => s.cl === x).length} विद्यार्थी)</option>`).join('')}
+              </select>
+            </div>
             <div><label class="erp-label">तिथि</label><input type="date" class="erp-input !w-auto" value="${d}" onchange="pv.sad=this.value;go('satt')"></div>
           </div>
-          <div class="flex flex-wrap gap-2">
-            <button class="btn-outline !text-xs" onclick="document.querySelectorAll('select[data-satt]').forEach(el=>el.value='P')">सभी उपस्थित (P)</button>
-            <button class="btn-primary" onclick="saveStudentAttendance()">💾 उपस्थिति सुरक्षित करें</button>
-          </div>
+          ${c ? `
+            <div class="flex flex-wrap gap-2">
+              <button class="btn-outline !text-xs" onclick="document.querySelectorAll('select[data-satt]').forEach(el=>el.value='P')">सभी उपस्थित (P)</button>
+              <button class="btn-primary" onclick="saveStudentAttendance()">💾 उपस्थिति सुरक्षित करें</button>
+            </div>
+          ` : ''}
         </div>
-        <div class="tbl-wrap">
-          <table class="erp-tbl">
-            <thead><tr><th>SR</th><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कुल उपस्थिति %</th><th>स्थिति (${dm(d)})</th></tr></thead>
-            <tbody>
-              ${list.map(s => {
-                const sum = studentAttSummary(s.id);
-                return `
-                  <tr>
-                    <td class="font-bold">${s.sr}</td>
-                    <td class="font-bold"><button onclick="openStudent360('${s.id}')" class="text-left font-bold text-[#0d2c34] hover:text-[#166f82] underline decoration-dotted bg-transparent border-0 cursor-pointer p-0">${h(s.name)}</button></td>
-                    <td>${h(s.fn)}</td>
-                    <td><span class="px-2 py-0.5 rounded-full text-xs font-bold ${sum.pc == null ? 'bg-slate-100 text-slate-600' : sum.pc >= 75 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}">${sum.pc == null ? '—' : sum.pc + '% (' + sum.P + '/' + (sum.P + sum.A) + ')'}</span></td>
-                    <td>
-                      <select class="erp-select !w-40" data-satt="${s.id}">
-                        <option value="P" ${(dayMap[s.id] || 'P') === 'P' ? 'selected' : ''}>✅ उपस्थित (P)</option>
-                        <option value="A" ${dayMap[s.id] === 'A' ? 'selected' : ''}>❌ अनुपस्थित (A)</option>
-                        <option value="L" ${dayMap[s.id] === 'L' ? 'selected' : ''}>🟡 अवकाश (L)</option>
-                      </select>
-                    </td>
-                  </tr>
-                `;
-              }).join('') || '<tr><td colspan="5" class="text-center text-[#5b727a] py-4">इस कक्षा में कोई विद्यार्थी नहीं है।</td></tr>'}
-            </tbody>
-          </table>
+
+        <!-- Quick Class Pills -->
+        <div class="flex flex-wrap gap-2 pt-2 border-t border-[#e7eef3]">
+          ${cls.map(x => {
+            const cnt = S.st.filter(s => s.cl === x).length;
+            const act = c === x;
+            return `<button onclick="pv.sac='${x}';go('satt')" class="px-3.5 py-1.5 rounded-full text-xs font-bold border cursor-pointer transition ${act ? 'bg-[#002d62] text-[#f6c927] border-[#002d62] shadow-sm' : 'bg-[#f4f8fb] text-[#002147] border-[#d4dfec] hover:border-[#002d62]'}">कक्षा ${x} <span class="opacity-80">(${cnt})</span></button>`;
+          }).join('')}
         </div>
       </div>
+
+      ${!c ? `
+        <div class="erp-card text-center py-12 bg-[#f8fafd]">
+          <div class="text-5xl mb-3">✅📋</div>
+          <h3 class="text-lg font-extrabold text-[#002147] mb-1">उपस्थिति लेने के लिए पहले कक्षा चुनें</h3>
+          <p class="text-sm text-[#526277] m-0">कृपया ऊपर से किसी एक कक्षा का चयन करें — कक्षा चुनने पर ही उस कक्षा के विद्यार्थियों की उपस्थिति सूची दिखाई जाएगी।</p>
+        </div>
+      ` : `
+        <div class="erp-card">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-bold text-base text-[#002147] m-0">कक्षा ${c} उपस्थिति सूची · ${dm(d)} <span class="text-xs font-semibold text-[#526277]">(कुल: ${list.length})</span></h3>
+            <button class="text-xs font-bold text-[#e63946] bg-transparent border-0 cursor-pointer" onclick="pv.sac='';go('satt')">✕ सूची बंद करें</button>
+          </div>
+          <div class="tbl-wrap">
+            <table class="erp-tbl">
+              <thead><tr><th>SR</th><th>विद्यार्थी का नाम</th><th>पिता का नाम</th><th>कुल उपस्थिति %</th><th>स्थिति (${dm(d)})</th></tr></thead>
+              <tbody>
+                ${list.map(s => {
+                  const sum = studentAttSummary(s.id);
+                  return `
+                    <tr>
+                      <td class="font-bold">${s.sr}</td>
+                      <td class="font-bold"><button onclick="openStudent360('${s.id}')" class="text-left font-bold text-[#0d2c34] hover:text-[#166f82] underline decoration-dotted bg-transparent border-0 cursor-pointer p-0">${h(s.name)}</button></td>
+                      <td>${h(s.fn)}</td>
+                      <td><span class="px-2 py-0.5 rounded-full text-xs font-bold ${sum.pc == null ? 'bg-slate-100 text-slate-600' : sum.pc >= 75 ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}">${sum.pc == null ? '—' : sum.pc + '% (' + sum.P + '/' + (sum.P + sum.A) + ')'}</span></td>
+                      <td>
+                        <select class="erp-select !w-40" data-satt="${s.id}">
+                          <option value="P" ${(dayMap[s.id] || 'P') === 'P' ? 'selected' : ''}>✅ उपस्थित (P)</option>
+                          <option value="A" ${dayMap[s.id] === 'A' ? 'selected' : ''}>❌ अनुपस्थित (A)</option>
+                          <option value="L" ${dayMap[s.id] === 'L' ? 'selected' : ''}>🟡 अवकाश (L)</option>
+                        </select>
+                      </td>
+                    </tr>
+                  `;
+                }).join('') || '<tr><td colspan="5" class="text-center text-[#5b727a] py-4">इस कक्षा में कोई विद्यार्थी नहीं है।</td></tr>'}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `}
     `;
   },
 
@@ -5458,6 +5500,20 @@ create policy "web_admissions_all" on public.web_admissions for all using (true)
         </ol>
       </div>
     `;
+  },
+
+  /* ---------------- 30. UP BOARD STUDENT HELP PANEL (INSIDE STUDENT ERP) ---------------- */
+  uphelp() {
+    return `
+      <div class="erp-card bg-gradient-to-r from-[#002147] to-[#003b7a] text-white border-0 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-extrabold m-0">🧠 यूपी बोर्ड छात्र सहायता पैनल, प्रश्न सॉल्वर व रिसर्च हब</h2>
+          <p class="text-xs text-[#d6e4f5] mt-1 m-0">गणित व सभी विषयों के सवाल हल करें, सूत्र-नोट्स पढ़ें और नए आविष्कार, रिसर्च व शिक्षा समाचार जानें।</p>
+        </div>
+        <button class="btn-yellow !text-xs" onclick="openHelpPage('solver')">🚀 फुल स्क्रीन पोर्टल खोलें</button>
+      </div>
+      <div id="erp-inline-help-host">${buildHelpInnerHtml(true)}</div>
+    `;
   }
 };
 
@@ -6184,13 +6240,20 @@ const webState = {
 function openERP(viewId = 'dash') {
   webState.mode = 'erp';
   document.getElementById('website-view').style.display = 'none';
+  const hv = document.getElementById('help-view'); if (hv) hv.style.display = 'none';
   document.getElementById('app').style.display = '';
   try { history.replaceState(null, '', '#erp'); } catch (e) {}
-  if (!AUTH) {
+  if (!AUTH || AUTH.role !== 'mgr') {
+    if (AUTH && AUTH.role !== 'mgr') {
+      AUTH = null;
+      try { sessionStorage.removeItem('erp_sess_v1'); } catch (e) {}
+    }
     loginTab = 'mgr';
+    loginOnlyRole = 'mgr';
     renderLoginScreen();
     return;
   }
+  PREVIEW = { role: null, uid: null, sid: null };
   go(viewId);
 }
 
@@ -6198,6 +6261,7 @@ function openWebsite(sectionId = '') {
   webState.mode = 'web';
   renderMobileBottomBar();
   document.getElementById('app').style.display = 'none';
+  const hv = document.getElementById('help-view'); if (hv) hv.style.display = 'none';
   const wv = document.getElementById('website-view');
   wv.style.display = 'flex';
   renderWebsite();
@@ -6669,8 +6733,6 @@ function renderWebsite() {
           <button onclick="openPortalLogin('student')" class="bg-transparent border-0 text-[#dce7f5] hover:text-[#f6c927] cursor-pointer p-0">छात्र लॉगिन</button>
           <span class="text-white/25">|</span>
           <button onclick="openERP('dash')" class="bg-transparent border-0 text-[#f6c927] hover:text-white font-bold cursor-pointer p-0">🔐 ERP लॉगिन</button>
-          <span class="hidden sm:inline text-white/25">|</span>
-          <a href="#sec-admission" class="hidden sm:inline text-[#dce7f5] hover:text-[#f6c927] no-underline">प्रवेश आवेदन</a>
         </div>
       </div>
     </div>
@@ -6700,6 +6762,7 @@ function renderWebsite() {
             <a href="#sec-results" class="adma-nav-link">परिणाम व सारिणी</a>
             <a href="#sec-admission" class="adma-nav-link">प्रवेश</a>
             <a href="#sec-gallery" class="adma-nav-link">फोटो गैलरी</a>
+            <button onclick="openHelpPage('solver')" class="adma-nav-link bg-transparent border-0 cursor-pointer !text-[#f6c927]">🧠 छात्र सहायता</button>
             <a href="#sec-contact" class="adma-nav-link">संपर्क</a>
           </nav>
           <div class="flex items-center gap-2.5 shrink-0">
@@ -6716,6 +6779,7 @@ function renderWebsite() {
         <a href="#sec-results" onclick="this.parentElement.classList.add('hidden')" class="block adma-nav-link">📊 परिणाम व समय सारिणी</a>
         <a href="#sec-admission" onclick="this.parentElement.classList.add('hidden')" class="block adma-nav-link">📝 ऑनलाइन प्रवेश</a>
         <a href="#sec-gallery" onclick="this.parentElement.classList.add('hidden')" class="block adma-nav-link">🖼️ फोटो गैलरी</a>
+        <button onclick="document.getElementById('lp-mob-nav').classList.add('hidden');openHelpPage('solver')" class="block w-full text-left adma-nav-link bg-transparent border-0 cursor-pointer !text-[#f6c927]">🧠 UP Board छात्र सहायता व ज्ञान पोर्टल</button>
         <a href="#sec-contact" onclick="this.parentElement.classList.add('hidden')" class="block adma-nav-link">📞 संपर्क</a>
         <div class="grid grid-cols-3 gap-1.5 mt-2 pt-2 border-t border-white/10">
           <button onclick="openERP('dash')" class="bg-[#f6c927] text-[#002147] font-bold rounded py-2 text-xs border-0 cursor-pointer">🛡️ एडमिन</button>
@@ -7143,8 +7207,7 @@ function renderWebsite() {
           <div class="rounded-2xl bg-[#f7f6f2] border border-dashed border-[#c5d3e6] p-8 sm:p-10 text-center">
             <div class="text-5xl mb-3">🏫📷</div>
             <h3 class="adma-serif text-lg font-bold text-[#002147]">विद्यालय फोटो गैलरी जल्द अपडेट की जाएगी</h3>
-            <p class="text-xs sm:text-sm text-[#526277] mt-1 mb-4">एडमिन ERP के "वेबसाइट प्रबंधन → विद्यालय फोटो गैलरी" से परिसर, कार्यक्रम और खेलकूद की फोटो अपलोड कर सकते हैं।</p>
-            <button onclick="pv.webTab='gallery';openERP('webcms')" class="adma-btn-navy !py-2 !px-5 text-xs">📤 ERP से फोटो अपलोड करें</button>
+            <p class="text-xs sm:text-sm text-[#526277] mt-1 mb-0">विद्यालय परिसर, सांस्कृतिक कार्यक्रम, प्रयोगशाला एवं खेलकूद की तस्वीरें शीघ्र ही यहाँ प्रकाशित की जाएँगी।</p>
           </div>
         `}
       </div>
@@ -7209,6 +7272,7 @@ function renderWebsite() {
                 <li><a href="#sec-results" class="hover:text-[#f6c927] no-underline text-[#c4d5eb]">ऑनलाइन परिणाम</a></li>
                 <li><a href="#sec-admission" class="hover:text-[#f6c927] no-underline text-[#c4d5eb]">ऑनलाइन प्रवेश</a></li>
                 <li><a href="#sec-gallery" class="hover:text-[#f6c927] no-underline text-[#c4d5eb]">फोटो गैलरी</a></li>
+                <li><button onclick="openHelpPage('solver')" class="hover:text-[#f6c927] bg-transparent border-0 p-0 text-xs text-[#f6c927] font-bold cursor-pointer">🧠 छात्र सहायता व रिसर्च हब</button></li>
               </ul>
             </div>
             <div>
@@ -7244,6 +7308,769 @@ function renderWebsite() {
   `;
 
   renderWebStudentCorner();
+}
+
+/* ==========================================================================
+   10B. UP BOARD STUDENT HELP PANEL, MATH/ALL-SUBJECT SOLVER, RESEARCH & NEWS
+   ========================================================================== */
+const helpState = {
+  tab: 'solver', // 'solver' | 'subjects' | 'research' | 'news'
+  cl: '10',
+  sub: 'गणित',
+  q: '',
+  answerHtml: '',
+  libSub: 'गणित',
+  resCat: 'सभी',
+  resSearchHtml: '',
+  factIdx: 0,
+  quizIdx: 0,
+  quizScore: 0,
+  quizPicked: null
+};
+
+const UP_SUBJECTS = [
+  'गणित', 'विज्ञान', 'भौतिक विज्ञान', 'रसायन विज्ञान', 'जीव विज्ञान',
+  'हिंदी', 'अंग्रेज़ी', 'सामाजिक विज्ञान', 'संस्कृत', 'कंप्यूटर'
+];
+
+const UP_KB = [
+  { keys: ['ओम', 'ohm', 'v=ir', 'प्रतिरोध'], sub: 'भौतिक विज्ञान', title: 'ओम का नियम (Ohm\'s Law)', ans: 'नियत ताप पर किसी चालक के सिरों के बीच लगाया गया विभवांतर (V) उसमें प्रवाहित विद्युत धारा (I) के अनुक्रमानुपाती होता है।\n\n• सूत्र: V = I × R  (जहाँ R = चालक का प्रतिरोध, मात्रक: ओम Ω)\n• उदाहरण: यदि I = 2 A और R = 5 Ω हो, तो V = 2 × 5 = 10 वोल्ट।' },
+  { keys: ['न्यूटन', 'newton', 'गति के नियम', 'laws of motion', 'f=ma'], sub: 'भौतिक विज्ञान', title: 'न्यूटन के गति के तीन नियम', ans: '1. प्रथम नियम (जड़त्व का नियम): कोई वस्तु तब तक अपनी विराम या एकसमान गति की अवस्था में रहती है जब तक उस पर कोई बाह्य बल न लगाया जाए।\n2. द्वितीय नियम: संवेग परिवर्तन की दर आरोपित बल के अनुक्रमानुपाती होती है — सूत्र: F = m × a।\n3. तृतीय नियम (क्रिया-प्रतिक्रिया): प्रत्येक क्रिया के बराबर और विपरीत प्रतिक्रिया होती है।' },
+  { keys: ['प्रकाश संश्लेषण', 'photosynthesis', 'पौधे भोजन'], sub: 'जीव विज्ञान', title: 'प्रकाश संश्लेषण (Photosynthesis)', ans: 'हरे पौधे सूर्य के प्रकाश और क्लोरोफिल (पर्णहरिम) की उपस्थिति में कार्बन डाइऑक्साइड (CO₂) और जल (H₂O) से ग्लूकोज (भोजन) बनाते हैं तथा ऑक्सीजन (O₂) मुक्त करते हैं।\n\nरासायनिक समीकरण:\n6CO₂ + 12H₂O —(सूर्य का प्रकाश / क्लोरोफिल)→ C₆H₁₂O₆ + 6O₂ + 6H₂O' },
+  { keys: ['पाइथागोरस', 'pythagoras', 'कर्ण', 'लंब', 'आधार'], sub: 'गणित', title: 'पाइथागोरस प्रमेय (Pythagoras Theorem)', ans: 'किसी समकोण त्रिभुज में कर्ण (Hypotenuse) का वर्ग शेष दो भुजाओं — लंब (Perpendicular) तथा आधार (Base) के वर्गों के योग के बराबर होता है।\n\n• सूत्र: कर्ण² = लंब² + आधार²  (H² = P² + B²)\n• उदाहरण: यदि लंब = 3 cm और आधार = 4 cm, तो कर्ण = √(3² + 4²) = √25 = 5 cm।' },
+  { keys: ['द्विघात', 'quadratic', 'श्रीधराचार्य', 'विविक्तकर'], sub: 'गणित', title: 'द्विघात समीकरण व श्रीधराचार्य सूत्र', ans: 'मानक रूप: ax² + bx + c = 0 (जहाँ a ≠ 0)\n• विविक्तकर (Discriminant): D = b² - 4ac\n• श्रीधराचार्य सूत्र: x = (-b ± √D) / (2a)\n• यदि D > 0: दो भिन्न वास्तविक मूल | D = 0: दो बराबर वास्तविक मूल | D < 0: कोई वास्तविक मूल नहीं।\n• टिप: आप ऊपर बॉक्स में सीधे "x^2 - 5x + 6 = 0" लिखकर पूरा हल देख सकते हैं!' },
+  { keys: ['अम्ल', 'क्षार', 'लवण', 'ph', 'acid', 'base'], sub: 'रसायन विज्ञान', title: 'अम्ल, क्षार एवं pH स्केल', ans: '• अम्ल (Acid): स्वाद में खट्टे, नीले लिटमस को लाल करते हैं, जल में H⁺ आयन देते हैं (pH < 7)। जैसे HCl, H₂SO₄।\n• क्षार (Base): स्वाद में कड़वे, लाल लिटमस को नीला करते हैं, जल में OH⁻ आयन देते हैं (pH > 7)। जैसे NaOH, KOH।\n• उदासीनीकरण: अम्ल + क्षार → लवण + जल (HCl + NaOH → NaCl + H₂O)। शुद्ध जल का pH = 7 होता है।' },
+  { keys: ['मेंडल', 'mendel', 'आनुवंशिकता', 'genetics'], sub: 'जीव विज्ञान', title: 'मेंडल के आनुवंशिकता के नियम', ans: 'ग्रेगर जॉन मेंडल (आनुवंशिकी के जनक) ने मटर के पौधे (Pisum sativum) पर प्रयोग कर 3 नियम दिए:\n1. प्रभाविता का नियम (Law of Dominance)\n2. पृथक्करण का नियम (Law of Segregation)\n3. स्वतंत्र अपव्यूहन का नियम (Law of Independent Assortment)' },
+  { keys: ['रस', 'छंद', 'अलंकार', 'दोहा', 'सोरठा', 'रोला'], sub: 'हिंदी', title: 'हिंदी व्याकरण: रस, छंद व अलंकार (UP Board)', ans: '• प्रमुख रस: शृंगार (स्थायी भाव: रति), हास्य (हास), करुण (शोक), वीर (उत्साह), शांत (निर्वेद)।\n• दोहा छंद: अर्धसम मात्रिक छंद — विषम चरण (1 व 3) में 13-13 मात्राएँ, सम चरण (2 व 4) में 11-11 मात्राएँ।\n• सोरठा: दोहा का उल्टा — 1 व 3 चरण में 11-11 तथा 2 व 4 चरण में 13-13 मात्राएँ।\n• अलंकार: अनुप्रास (वर्ण की आवृत्ति), उपमा (समानता — सा, सी, सम), रूपक (अभेद आरोप), उत्प्रेक्षा (मानो, मनु, जानो)।' },
+  { keys: ['संधि', 'समास', 'तत्सम', 'पर्यायवाची'], sub: 'हिंदी', title: 'संधि एवं समास (मुख्य भेद)', ans: '• संधि के 3 भेद: स्वर संधि (दीर्घ, गुण, वृद्धि, यण, अयादि), व्यंजन संधि, विसर्ग संधि।\n• समास के 6 भेद: अव्ययीभाव (यथाशक्ति), तत्पुरुष (राजपुत्र), कर्मधारय (नीलकमल), द्विगु (चौराहा - संख्यावाची), द्वंद्व (माता-पिता), बहुव्रीहि (दशानन)।' },
+  { keys: ['tense', 'voice', 'active', 'passive', 'narration', 'direct', 'indirect', 'grammar'], sub: 'अंग्रेज़ी', title: 'English Grammar: Tenses, Voice & Narration', ans: '• Tenses: Present (V1/s-es, is/am/are+V-ing, has/have+V3), Past (V2, was/were+V-ing, had+V3), Future (will/shall+V1).\n• Active → Passive: Object + Helping Verb + V3 + by + Subject.\n  Example: "Ram writes a letter." → "A letter is written by Ram."\n• Direct → Indirect: Reporting verb in Past shifts Present tense to corresponding Past tense ("said to" → "told").' },
+  { keys: ['मौलिक अधिकार', 'संविधान', 'fundamental rights', 'अनुच्छेद'], sub: 'सामाजिक विज्ञान', title: 'भारतीय संविधान के 6 मौलिक अधिकार (भाग 3)', ans: '1. समानता का अधिकार (अनुच्छेद 14–18)\n2. स्वतंत्रता का अधिकार (अनुच्छेद 19–22)\n3. शोषण के विरुद्ध अधिकार (अनुच्छेद 23–24)\n4. धार्मिक स्वतंत्रता का अधिकार (अनुच्छेद 25–28)\n5. संस्कृति और शिक्षा का अधिकार (अनुच्छेद 29–30)\n6. संवैधानिक उपचारों का अधिकार (अनुच्छेद 32 — डॉ. भीमराव अंबेडकर ने इसे संविधान की आत्मा कहा)।' },
+  { keys: ['1857', 'क्रांति', 'स्वतंत्रता', 'असहयोग', 'गांधी'], sub: 'सामाजिक विज्ञान', title: '1857 की क्रांति एवं भारतीय राष्ट्रीय आंदोलन', ans: '• 1857 का प्रथम स्वतंत्रता संग्राम: मेरठ (10 मई 1857) से प्रारंभ। प्रमुख नायक: मंगल पांडे, रानी लक्ष्मीबाई (झाँसी), नाना साहब (कानपुर), बेगम हजरत महल (लखनऊ), कुँवर सिंह (बिहार)।\n• प्रमुख गांधीवादी आंदोलन: चंपारण (1917), असहयोग आंदोलन (1920), सविनय अवज्ञा / दांडी मार्च (1930), भारत छोड़ो आंदोलन (1942)।' },
+  { keys: ['दर्पण', 'लेंस', 'lens', 'mirror', 'अपवर्तन', 'परावर्तन'], sub: 'भौतिक विज्ञान', title: 'दर्पण एवं लेंस सूत्र (Optics)', ans: '• दर्पण सूत्र (Mirror Formula): 1/f = 1/v + 1/u\n• लेंस सूत्र (Lens Formula): 1/f = 1/v - 1/u\n• आवर्धन (Magnification): दर्पण हेतु m = -v/u, लेंस हेतु m = +v/u।\n• लेंस की क्षमता: P = 1 / f (मीटर में), मात्रक: डायोप्टर (D)।' },
+  { keys: ['कोशिका', 'cell', 'माइटोकॉन्ड्रिया', 'dna'], sub: 'जीव विज्ञान', title: 'कोशिका (Cell) एवं प्रमुख कोशिकांग', ans: 'कोशिका जीवन की संरचनात्मक एवं क्रियात्मक इकाई है (खोज: रॉबर्ट हुक, 1665)।\n• माइटोकॉन्ड्रिया: कोशिका का ऊर्जा घर (Powerhouse of Cell — ATP निर्माण)।\n• राइबोसोम: प्रोटीन निर्माण की फैक्ट्री।\n• लाइसोसोम: आत्मघाती थैली (Suicide Bag)।\n• केंद्रक (Nucleus): कोशिका का नियंत्रक, इसमें DNA व गुणसूत्र होते हैं।' },
+  { keys: ['संस्कृत', 'विभक्ति', 'लकार', 'धातु'], sub: 'संस्कृत', title: 'संस्कृत व्याकरण: 5 प्रमुख लकार', ans: '1. लट् लकार (वर्तमान काल) — पठति, पठतः, पठन्ति\n2. लृट् लकार (भविष्यत् काल) — पठिष्यति, पठिष्यतः, पठिष्यन्ति\n3. लङ् लकार (भूतकाल) — अपठत्, अपठताम्, अपठन्\n4. लोट् लकार (आज्ञार्थक) — पठतु, पठताम्, पठन्तु\n5. विधिलिङ् लकार (चाहिए अर्थ) — पठेत्, पठेताम्, पठेयुः' }
+];
+
+const UP_SUBJECT_LIBRARY = {
+  'गणित': {
+    formulas: [
+      '(a + b)² = a² + 2ab + b²  |  (a - b)² = a² - 2ab + b²',
+      'a² - b² = (a + b)(a - b)  |  (a + b)³ = a³ + b³ + 3ab(a + b)',
+      'द्विघात सूत्र: x = (-b ± √(b² - 4ac)) / 2a',
+      'समांतर श्रेढ़ी (AP): aₙ = a + (n - 1)d  |  Sₙ = (n/2)[2a + (n-1)d]',
+      'वृत्त का क्षेत्रफल = πr², परिधि = 2πr  |  गोले का आयतन = (4/3)πr³',
+      'बेलन का आयतन = πr²h  |  शंकु का आयतन = (1/3)πr²h',
+      'त्रिकोणमिति: sin²θ + cos²θ = 1  |  1 + tan²θ = sec²θ  |  1 + cot²θ = cosec²θ',
+      'दूरी सूत्र: d = √[(x₂ - x₁)² + (y₂ - y₁)²]'
+    ],
+    qas: [
+      ['यदि 3x + 5 = 20 हो, तो x का मान ज्ञात कीजिए।', '3x = 20 - 5 ⇒ 3x = 15 ⇒ x = 15/3 = 5'],
+      ['sin 30° + cos 60° का मान क्या होता है?', 'sin 30° = 1/2 तथा cos 60° = 1/2 ⇒ 1/2 + 1/2 = 1'],
+      ['7 cm त्रिज्या वाले वृत्त का क्षेत्रफल और परिधि बताइए।', 'क्षेत्रफल = (22/7)×7×7 = 154 cm² | परिधि = 2×(22/7)×7 = 44 cm']
+    ]
+  },
+  'भौतिक विज्ञान': {
+    formulas: [
+      'गति के समीकरण: v = u + at  |  s = ut + ½at²  |  v² = u² + 2as',
+      'बल (Force): F = m × a  |  संवेग: p = m × v  |  कार्य: W = F × d cosθ',
+      'गतिज ऊर्जा: KE = ½mv²  |  स्थितिज ऊर्जा: PE = mgh  |  शक्ति: P = W/t',
+      'ओम का नियम: V = IR  |  विद्युत शक्ति: P = VI = I²R = V²/R',
+      'श्रेणीक्रम प्रतिरोध: R = R₁ + R₂ + R₃  |  समांतरक्रम: 1/R = 1/R₁ + 1/R₂',
+      'दर्पण सूत्र: 1/f = 1/v + 1/u  |  लेंस सूत्र: 1/f = 1/v - 1/u'
+    ],
+    qas: [
+      ['विद्युत धारा का SI मात्रक क्या है?', 'एम्पियर (Ampere - A)। आवेश का मात्रक कूलॉम (C) व विभवांतर का वोल्ट (V) है।'],
+      ['निकट दृष्टि दोष (Myopia) के निवारण हेतु किस लेंस का प्रयोग होता है?', 'अवतल लेंस (Concave Lens)। दूर दृष्टि दोष हेतु उत्तल लेंस का प्रयोग होता है।'],
+      ['फैराडे का विद्युत चुंबकीय प्रेरण क्या है?', 'जब किसी कुंडली से बद्ध चुंबकीय फ्लक्स में परिवर्तन होता है, तो उसमें प्रेरित विद्युत वाहक बल उत्पन्न होता है।']
+    ]
+  },
+  'रसायन विज्ञान': {
+    formulas: [
+      'साधारण नमक: NaCl  |  धोवन सोडा: Na₂CO₃·10H₂O  |  बेकिंग सोडा: NaHCO₃',
+      'विरंजक चूर्ण (Bleaching Powder): CaOCl₂  |  प्लास्टर ऑफ पेरिस: CaSO₄·½H₂O',
+      'सल्फ्यूरिक अम्ल: H₂SO₄  |  नाइट्रिक अम्ल: HNO₃  |  एसिटिक अम्ल: CH₃COOH',
+      'एल्केन: CₙH₂ₙ₊₂  |  एल्कीन: CₙH₂ₙ  |  एल्काइन: CₙH₂ₙ₋₂',
+      'मोल संख्या (n) = दिया गया द्रव्यमान / मोलर द्रव्यमान  |  आवोगाद्रो संख्या = 6.022 × 10²³'
+    ],
+    qas: [
+      ['रेडॉक्स अभिक्रिया (Redox Reaction) किसे कहते हैं?', 'वह अभिक्रिया जिसमें उपचयन (ऑक्सीकरण) और अपचयन दोनों एक साथ होते हैं, रेडॉक्स अभिक्रिया कहलाती है।'],
+      ['मेंडलीफ व आधुनिक आवर्त सारणी में मुख्य अंतर क्या है?', 'मेंडलीफ की सारणी परमाणु द्रव्यमान पर आधारित थी, जबकि आधुनिक आवर्त सारणी (मोजले) परमाणु क्रमांक पर आधारित है।'],
+      ['कार्बन के दो प्रमुख अपररूप कौन से हैं?', 'हीरा (कठोरतम, विद्युत कुचालक) और ग्रेफाइट (मुलायम, विद्युत सुचालक)।']
+    ]
+  },
+  'जीव विज्ञान': {
+    formulas: [
+      'मनुष्य में कुल गुणसूत्र: 46 (23 जोड़े — 22 ऑटोसोम + 1 जोड़ा लिंग गुणसूत्र XY/XX)',
+      'मानव हृदय में 4 कोष्ठक: 2 अलिंद (Atria) और 2 निलय (Ventricles)',
+      'सामान्य रक्तदाब (BP): 120/80 mmHg  |  सामान्य शरीर ताप: 37°C (98.6°F)',
+      'रक्त समूह खोज: कार्ल लैंडस्टीनर (A, B, AB सर्वग्राही, O सर्वदाता)',
+      'जाइलम (Xylem): जल का संवहन  |  फ्लोएम (Phloem): भोजन का संवहन'
+    ],
+    qas: [
+      ['डी.एन.ए. (DNA) और आर.एन.ए. (RNA) का पूरा नाम लिखिए।', 'DNA: Deoxyribonucleic Acid (द्विकुंडलित, आनुवंशिक पदार्थ) | RNA: Ribonucleic Acid (एकल रज्जुकी, प्रोटीन संश्लेषण में सहायक)।'],
+      ['ऑक्सी श्वसन और अनॉक्सी श्वसन में अंतर बताइए।', 'ऑक्सी श्वसन ऑक्सीजन की उपस्थिति में (38 ATP ऊर्जा) तथा अनॉक्सी श्वसन ऑक्सीजन की अनुपस्थिति में (2 ATP ऊर्जा) होता है।']
+    ]
+  },
+  'हिंदी': {
+    formulas: [
+      'हिंदी साहित्य के 4 काल: आदिकाल, भक्तिकाल (स्वर्ण युग), रीतिकाल, आधुनिक काल',
+      'प्रमुख कवि: कबीरदास (बीजक), सूरदास (सूरसागर), तुलसीदास (रामचरितमानस), जयशंकर प्रसाद (कामायनी)',
+      'महादेवी वर्मा (यामा), मैथिलीशरण गुप्त (साकेत), प्रेमचंद (गोदान, गबन)',
+      'रस के अंग: स्थायी भाव, विभाव, अनुभाव, संचारी भाव'
+    ],
+    qas: [
+      ['UP Board परीक्षा में जीवन परिचय कैसे लिखें?', 'शीर्षक में जन्म, जन्म-स्थान, माता-पिता, शिक्षा, मृत्यु का संक्षिप्त बॉक्स बनाएँ; फिर साहित्यिक परिचय और प्रमुख रचनाएँ स्पष्ट बिंदुओं में लिखें।'],
+      ['करुण रस और हास्य रस के स्थायी भाव क्या हैं?', 'करुण रस का स्थायी भाव "शोक" तथा हास्य रस का स्थायी भाव "हास" है।']
+    ]
+  },
+  'अंग्रेज़ी': {
+    formulas: [
+      'Letter Writing Format: Sender Address → Date → Receiver Address → Subject → Salutation → Body → Yours sincerely',
+      'Article / Essay Structure: Title → Introduction → Main Points (2 paragraphs) → Conclusion',
+      'Conditional Rule: If + Simple Present, Subject + will + V1 (e.g. If you work hard, you will succeed.)',
+      'Figures of Speech (Class 12): Simile, Metaphor, Personification, Apostrophe, Hyperbole, Oxymoron, Onomatopoeia'
+    ],
+    qas: [
+      ['Change into Passive Voice: "She helps the poor."', 'The poor are helped by her.'],
+      ['Change into Indirect Speech: He said, "I am reading a book."', 'He said that he was reading a book.']
+    ]
+  },
+  'सामाजिक विज्ञान': {
+    formulas: [
+      'भारत का क्षेत्रफल: 32,87,263 वर्ग किमी (विश्व में 7वाँ स्थान) | कर्क रेखा भारत के 8 राज्यों से गुजरती है',
+      'संसद के 3 अंग: राष्ट्रपति, लोकसभा (निम्न सदन), राज्यसभा (उच्च सदन)',
+      'GDP (सकल घरेलू उत्पाद): एक वर्ष में देश की सीमा के भीतर उत्पादित सभी अंतिम वस्तुओं व सेवाओं का कुल मूल्य',
+      'प्रमुख नदियाँ: गंगा, यमुना, ब्रह्मपुत्र, गोदावरी (दक्षिण गंगा), नर्मदा, कृष्णा'
+    ],
+    qas: [
+      ['फ्रांस की क्रांति कब हुई और इसका मुख्य नारा क्या था?', '1789 ई. में हुई; मुख्य नारा था — "स्वतंत्रता, समानता और बंधुत्व" (Liberty, Equality, Fraternity)।'],
+      ['रबी और खरीफ की फसलों में अंतर लिखिए।', 'रबी (अक्टूबर–मार्च): गेहूँ, जौ, चना, सरसों। खरीफ (जून–अक्टूबर): धान, मक्का, बाजरा, कपास।']
+    ]
+  },
+  'संस्कृत': {
+    formulas: [
+      'कारक व विभक्तियाँ: कर्ता (प्रथमा-ने), कर्म (द्वितीया-को), करण (तृतीया-से/द्वारा), सम्प्रदान (चतुर्थी-के लिए), अपादान (पञ्चमी-से अलग), अधिकरण (सप्तमी-में/पर)',
+      'प्रमुख सुभाषित: "विद्या ददाति विनयं, विनयाद्याति पात्रताम्।"',
+      'प्रमुख प्रत्यय: क्त्वा (पठित्वा - पढ़कर), तुमुन् (पठितुम् - पढ़ने के लिए), ल्यप् (आगम्य - आकर)'
+    ],
+    qas: [
+      ['"विद्यार्थिनः पञ्च लक्षणानि" कौन से हैं?', 'काक चेष्टा, बको ध्यानं, श्वान निद्रा तथैव च। अल्पाहारी, गृहत्यागी विद्यार्थी पञ्च लक्षणम्॥']
+    ]
+  }
+};
+
+const UP_INVENTIONS_DATA = [
+  { cat: 'अंतरिक्ष व ISRO', badge: '🇮🇳 ISRO मिशन', title: 'गगनयान मानव अंतरिक्ष मिशन एवं भारतीय अंतरिक्ष स्टेशन (BAS)', date: 'नवीनतम अपडेट', desc: 'भारत का पहला स्वदेशी मानव अंतरिक्ष यान कार्यक्रम गगनयान (LVM3 रॉकेट द्वारा) अंतरिक्ष यात्रियों को 400 किमी कक्षा में भेजकर सुरक्षित वापस लाने के परीक्षण चरण में है, जिसके बाद 2035 तक भारत का अपना अंतरिक्ष स्टेशन (BAS) स्थापित किया जाएगा।', topic: 'Gaganyaan' },
+  { cat: 'AI व टेक्नोलॉजी', badge: '🤖 कृत्रिम बुद्धिमत्ता', title: 'एजेंटिक AI (Agentic AI) और मल्टीमॉडल लर्निंग मॉडल', date: 'नई रिसर्च', desc: 'आधुनिक AI अब केवल सवालों के जवाब देने तक सीमित नहीं है, बल्कि जटिल गणितीय प्रमाण हल करने, वैज्ञानिक डेटा विश्लेषण करने, कोडिंग करने और विद्यार्थियों के लिए व्यक्तिगत डिजिटल ट्यूटर के रूप में काम करने में सक्षम हो रहा है।', topic: 'Artificial intelligence' },
+  { cat: 'भौतिकी व क्वांटम', badge: '⚛️ क्वांटम युग', title: 'क्वांटम कंप्यूटिंग चिप्स एवं त्रुटि-सुधार (Quantum Error Correction)', date: 'वैश्विक रिसर्च', desc: 'सुपरकंडक्टिंग क्यूबिट (Qubit) प्रोसेसर अब ऐसी गणनाएँ मिनटों में कर सकते हैं जिन्हें सामान्य सुपरकंप्यूटर को करने में हजारों वर्ष लगेंगे। इससे नई दवाओं की खोज, मौसम पूर्वानुमान और साइबर सुरक्षा में क्रांति आ रही है।', topic: 'Quantum computing' },
+  { cat: 'हरित ऊर्जा व पर्यावरण', badge: '⚡ स्वच्छ ऊर्जा', title: 'ग्रीन हाइड्रोजन, पेरोवस्काइट सोलर सेल व सॉलिड-स्टेट बैटरी', date: 'नया आविष्कार', desc: 'नई पीढ़ी के पेरोवस्काइट-सिलिकॉन टैंडेम सोलर सेल 30%+ दक्षता दे रहे हैं और सॉलिड-स्टेट बैटरियाँ इलेक्ट्रिक वाहनों को 10 मिनट में चार्ज होकर 1000 किमी तक चलने की क्षमता दे रही हैं।', topic: 'Green hydrogen' },
+  { cat: 'चिकित्सा व जैव विज्ञान', badge: '🧬 मेडिकल रिसर्च', title: 'CRISPR जीन एडिटिंग और पर्सनलाइज्ड mRNA थेरेपी', date: 'चिकित्सा खोज', desc: 'CRISPR-Cas9 तकनीक से सिकल सेल एनीमिया जैसी आनुवंशिक बीमारियों का जड़ से उपचार संभव हो रहा है, जबकि वैज्ञानिक कैंसर और दुर्लभ रोगों के लिए लक्षित mRNA टीकों पर तेजी से शोध कर रहे हैं।', topic: 'CRISPR' },
+  { cat: 'अंतरिक्ष व ISRO', badge: '☀️ सौर व चंद्र शोध', title: 'आदित्य-L1 सौर वेधशाला व चंद्रयान-4 सैंपल रिटर्न मिशन', date: 'ISRO प्रोजेक्ट', desc: 'आदित्य-L1 लैग्रेंज बिंदु L1 से सूर्य के कोरोना और सौर तूफानों का लगातार अध्ययन कर रहा है। आगामी चंद्रयान-4 मिशन का लक्ष्य चंद्रमा के दक्षिणी ध्रुव से मिट्टी व चट्टानों के नमूने पृथ्वी पर वापस लाना है।', topic: 'Aditya-L1' },
+  { cat: 'AI व टेक्नोलॉजी', badge: '📡 संचार तकनीक', title: '6G वायरलेस नेटवर्क एवं डायरेक्ट-टू-मोबाइल सैटेलाइट इंटरनेट', date: 'आगामी तकनीक', desc: 'लो-अर्थ ऑर्बिट (LEO) सैटेलाइट और 6G रिसर्च से दूरदराज़ के ग्रामीण विद्यालयों तक हाई-स्पीड इंटरनेट और स्मार्ट क्लासरूम पहुँचाना और आसान हो रहा है।', topic: '6G' },
+  { cat: 'हरित ऊर्जा व पर्यावरण', badge: '🌾 स्मार्ट कृषि', title: 'नैनो यूरिया, ड्रोन सिंचाई व बायोडिग्रेडेबल बायो-प्लास्टिक', date: 'भारतीय नवाचार', desc: 'कृषि क्षेत्र में नैनो फर्टिलाइजर, AI आधारित फसल रोग पहचान ड्रोन और समुद्री शैवाल/स्टार्च से बनने वाले पर्यावरण-अनुकूल प्लास्टिक विकल्प तेजी से अपनाए जा रहे हैं।', topic: 'Nanofertilizer' }
+];
+
+const UP_FACTS = [
+  'सूर्य का प्रकाश पृथ्वी तक पहुँचने में लगभग 8 मिनट 20 सेकंड (लगभग 500 सेकंड) का समय लेता है।',
+  'शून्य (0) और दशमलव प्रणाली की खोज प्राचीन भारत के महान गणितज्ञ आर्यभट्ट और ब्रह्मगुप्त ने की थी।',
+  'मानव मस्तिष्क लगभग 20 वाट बिजली उत्पन्न करता है — इतनी ऊर्जा से एक छोटा LED बल्ब जल सकता है।',
+  'अंतरिक्ष में ध्वनि सुनाई नहीं देती क्योंकि वहाँ वायु या कोई माध्यम नहीं होता (ध्वनि निर्वात में नहीं चल सकती)।',
+  'हीरा और पेंसिल की नोक (ग्रेफाइट) दोनों शुद्ध कार्बन (C) से बने होते हैं, लेकिन परमाणुओं की संरचना अलग होने के कारण हीरा सबसे कठोर और ग्रेफाइट मुलायम होता है।',
+  'भारत का ISRO विश्व का पहला देश बना जिसने चंद्रमा के दक्षिणी ध्रुव (Shiv Shakti Point) पर चंद्रयान-3 की सफल सॉफ्ट लैंडिंग कराई।',
+  'ऑक्सीजन गैस रंगहीन होती है, लेकिन द्रव (Liquid) और ठोस अवस्था में यह हल्के नीले रंग की दिखाई देती है।',
+  'मानव शरीर की सबसे बड़ी हड्डी जाँघ की "फीमर" (Femur) और सबसे छोटी हड्डी कान की "स्टेपीज़" (Stapes) होती है।',
+  'शुक्र ग्रह (Venus) सौरमंडल का सबसे गर्म ग्रह है और यह अपनी धुरी पर पूर्व से पश्चिम (उल्टी दिशा) घूमता है।',
+  'एक दिन में मानव हृदय लगभग 1 लाख बार धड़कता है और लगभग 7,500 लीटर रक्त पंप करता है।',
+  'π (पाई) एक अपरिमेय संख्या है जिसका मान 3.14159... अनंत तक बिना दोहराव के चलता है; हर वर्ष 14 मार्च को Pi Day मनाया जाता है।',
+  'पृथ्वी अपनी धुरी पर लगभग 1,670 किमी/घंटा और सूर्य के चारों ओर लगभग 1,07,000 किमी/घंटा की रफ़्तार से घूमती है।'
+];
+
+const UP_QUIZ = [
+  { q: 'विद्युत प्रतिरोध (Resistance) का SI मात्रक क्या है?', opts: ['वोल्ट', 'ओम (Ω)', 'एम्पियर', 'वाट'], ans: 1, exp: 'प्रतिरोध का SI मात्रक ओम (Ω) होता है (R = V/I)।' },
+  { q: 'प्रकाश संश्लेषण में कौन सी गैस बाहर निकलती है?', opts: ['कार्बन डाइऑक्साइड', 'नाइट्रोजन', 'ऑक्सीजन (O₂)', 'हाइड्रोजन'], ans: 2, exp: 'हरे पौधे CO₂ ग्रहण करते हैं और ऑक्सीजन (O₂) मुक्त करते हैं।' },
+  { q: 'द्विघात समीकरण ax² + bx + c = 0 का विविक्तकर (D) क्या होता है?', opts: ['b² + 4ac', 'b² - 4ac', '4ac - b²', '2a - b'], ans: 1, exp: 'विविक्तकर D = b² - 4ac होता है।' },
+  { q: 'कोशिका का "ऊर्जा घर" (Powerhouse) किसे कहा जाता है?', opts: ['राइबोसोम', 'केंद्रक', 'माइटोकॉन्ड्रिया', 'लाइसोसोम'], ans: 2, exp: 'माइटोकॉन्ड्रिया में ATP के रूप में ऊर्जा संचित होती है।' },
+  { q: 'शुद्ध जल का pH मान कितना होता है?', opts: ['0', '5', '7', '14'], ans: 2, exp: 'शुद्ध जल उदासीन होता है, इसलिए इसका pH मान 7 होता है।' },
+  { q: 'दोहा छंद के पहले और तीसरे चरण में कितनी मात्राएँ होती हैं?', opts: ['11-11', '13-13', '16-16', '24-24'], ans: 1, exp: 'दोहा के विषम चरणों (1 व 3) में 13-13 और सम चरणों (2 व 4) में 11-11 मात्राएँ होती हैं।' },
+  { q: 'भारत का पहला मानव अंतरिक्ष मिशन कौन सा है?', opts: ['आदित्य-L1', 'मंगलयान', 'गगनयान', 'निसार'], ans: 2, exp: 'ISRO का गगनयान भारत का पहला मानव अंतरिक्ष मिशन है।' },
+  { q: 'भारतीय संविधान में मौलिक अधिकार किस भाग में वर्णित हैं?', opts: ['भाग 1', 'भाग 2', 'भाग 3', 'भाग 4'], ans: 2, exp: 'भाग 3 (अनुच्छेद 12 से 35) में मौलिक अधिकार वर्णित हैं।' }
+];
+
+function trySolveMath(raw) {
+  const txt = dg(String(raw || '')).trim();
+  if (!txt) return null;
+  const clean = txt.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/²/g, '^2').replace(/³/g, '^3').replace(/√\s*\(?([0-9.]+)\)?/g, 'Math.sqrt($1)');
+
+  // 1. Quadratic equation: ax^2 + bx + c = 0 (or = d)
+  const qm = clean.replace(/\s+/g, '').match(/^([+-]?\d*\.?\d*)x\^2([+-]\d*\.?\d*x)?([+-]\d+\.?\d*)?=([+-]?\d+\.?\d*)$/i);
+  if (qm) {
+    const parseCoef = s => (!s || s === '+') ? 1 : (s === '-' ? -1 : parseFloat(s));
+    const a = parseCoef(qm[1]);
+    let b = 0;
+    if (qm[2]) b = parseCoef(qm[2].replace(/x/i, ''));
+    const cLeft = qm[3] ? parseFloat(qm[3]) : 0;
+    const rhs = parseFloat(qm[4]);
+    const c = cLeft - rhs;
+    if (a !== 0 && !isNaN(a) && !isNaN(b) && !isNaN(c)) {
+      const D = b * b - 4 * a * c;
+      let steps = `<b>दिया गया द्विघात समीकरण:</b> ${h(txt)}<br>`;
+      steps += `<b>Step 1 (मानक रूप ax² + bx + c = 0):</b> a = ${a}, b = ${b}, c = ${c}<br>`;
+      steps += `<b>Step 2 (विविक्तकर D = b² - 4ac):</b> D = (${b})² - 4(${a})(${c}) = ${b * b} - ${4 * a * c} = <b>${D}</b><br>`;
+      if (D > 0) {
+        const sd = Math.sqrt(D);
+        const x1 = ((-b + sd) / (2 * a));
+        const x2 = ((-b - sd) / (2 * a));
+        steps += `<b>Step 3 (श्रीधराचार्य सूत्र x = (-b ± √D) / 2a):</b><br>`;
+        steps += `• x₁ = (${-b} + ${sd.toFixed(4).replace(/\.?0+$/, '')}) / ${2 * a} = <b class="text-[#002d62]">${x1.toFixed(4).replace(/\.?0+$/, '')}</b><br>`;
+        steps += `• x₂ = (${-b} - ${sd.toFixed(4).replace(/\.?0+$/, '')}) / ${2 * a} = <b class="text-[#002d62]">${x2.toFixed(4).replace(/\.?0+$/, '')}</b><br>`;
+        steps += `<span class="text-emerald-700 font-bold">✅ उत्तर: दो भिन्न वास्तविक मूल x = ${x1.toFixed(4).replace(/\.?0+$/, '')}, ${x2.toFixed(4).replace(/\.?0+$/, '')}</span>`;
+      } else if (D === 0) {
+        const x = (-b) / (2 * a);
+        steps += `<span class="text-emerald-700 font-bold">✅ उत्तर: D = 0, अतः दो बराबर वास्तविक मूल x = ${x.toFixed(4).replace(/\.?0+$/, '')}</span>`;
+      } else {
+        const real = (-b / (2 * a)).toFixed(3).replace(/\.?0+$/, '');
+        const imag = (Math.sqrt(-D) / Math.abs(2 * a)).toFixed(3).replace(/\.?0+$/, '');
+        steps += `<span class="text-amber-700 font-bold">ℹ️ चूँकि D &lt; 0 है, कोई वास्तविक मूल नहीं है (काल्पनिक मूल: ${real} ± ${imag}i)।</span>`;
+      }
+      return { type: 'द्विघात समीकरण हल (Quadratic Solver)', html: steps };
+    }
+  }
+
+  // 2. Linear equation: ax + b = cx + d
+  if (/x/i.test(clean) && clean.includes('=') && !clean.includes('^')) {
+    const parts = clean.replace(/\s+/g, '').split('=');
+    if (parts.length === 2) {
+      const parseSide = expr => {
+        const terms = expr.replace(/-/g, '+-').split('+').filter(Boolean);
+        let coef = 0, cons = 0;
+        for (const t of terms) {
+          if (/x$/i.test(t)) {
+            const v = t.slice(0, -1);
+            coef += (v === '' || v === '+') ? 1 : (v === '-' ? -1 : parseFloat(v));
+          } else {
+            cons += parseFloat(t);
+          }
+        }
+        return { coef, cons };
+      };
+      const L = parseSide(parts[0]), R = parseSide(parts[1]);
+      if (!isNaN(L.coef) && !isNaN(L.cons) && !isNaN(R.coef) && !isNaN(R.cons)) {
+        const a = L.coef - R.coef, b = R.cons - L.cons;
+        if (a !== 0) {
+          const x = b / a;
+          const xStr = Number.isInteger(x) ? x : x.toFixed(4).replace(/\.?0+$/, '');
+          return {
+            type: 'रैखिक समीकरण हल (Linear Equation Solver)',
+            html: `<b>दिया गया समीकरण:</b> ${h(txt)}<br>
+              <b>Step 1 (पक्षांतरण करने पर):</b> ${a}x = ${R.cons} ${L.cons >= 0 ? '- ' + L.cons : '+ ' + Math.abs(L.cons)} ⇒ ${a}x = ${b}<br>
+              <b>Step 2:</b> x = ${b} / ${a}<br>
+              <span class="text-emerald-700 font-bold text-base">✅ उत्तर: x = ${xStr}</span>`
+          };
+        }
+      }
+    }
+  }
+
+  // 3. Circle Area / Circumference quick solver in Hindi/English
+  const circM = txt.match(/(?:वृत्त|circle)[\s\S]*?(?:त्रिज्या|radius|r\s*=)\s*([0-9.]+)/i) || txt.match(/(?:त्रिज्या|radius|r\s*=)\s*([0-9.]+)[\s\S]*?(?:वृत्त|circle)/i);
+  if (circM) {
+    const r = parseFloat(circM[1]);
+    if (r > 0) {
+      const area = (22 / 7) * r * r;
+      const peri = 2 * (22 / 7) * r;
+      return {
+        type: 'वृत्त क्षेत्रफल व परिधि (Geometry Solver)',
+        html: `<b>दी गई त्रिज्या (r):</b> ${r}<br>
+          • <b>क्षेत्रफल (Area) = πr²</b> = (22/7) × ${r} × ${r} = <b class="text-emerald-700">${area.toFixed(2)} वर्ग इकाई</b><br>
+          • <b>परिधि (Circumference) = 2πr</b> = 2 × (22/7) × ${r} = <b class="text-emerald-700">${peri.toFixed(2)} इकाई</b><br>
+          • <b>व्यास (Diameter) = 2r</b> = <b>${2 * r} इकाई</b>`
+      };
+    }
+  }
+
+  // 4. Percentage solver (e.g., "450 का 20%" or "20% of 450")
+  const pctM = txt.match(/([0-9.]+)\s*(?:का|ka)\s*([0-9.]+)\s*%/i) || txt.match(/([0-9.]+)\s*%\s*(?:of|का)\s*([0-9.]+)/i);
+  if (pctM) {
+    const isOf = /%\s*(?:of|का)/i.test(pctM[0]);
+    const base = parseFloat(isOf ? pctM[2] : pctM[1]);
+    const rate = parseFloat(isOf ? pctM[1] : pctM[2]);
+    const ans = (base * rate) / 100;
+    return {
+      type: 'प्रतिशत हल (Percentage Solver)',
+      html: `<b>सूत्र:</b> (संख्या × प्रतिशत) / 100<br>
+        <b>गणना:</b> (${base} × ${rate}) / 100 = ${base * rate} / 100<br>
+        <span class="text-emerald-700 font-bold text-base">✅ उत्तर: ${ans.toFixed(4).replace(/\.?0+$/, '')}</span>`
+    };
+  }
+
+  // 5. HCF & LCM solver (e.g., "HCF 12, 18" or "LCM 24 36" or "म.स. 12 18")
+  const hlM = txt.match(/(?:hcf|lcm|gcd|म\.?स\.?|ल\.?स\.?)\s*(?:of|का)?\s*([0-9]+)\s*[,&\s]+\s*([0-9]+)/i);
+  if (hlM) {
+    let a = parseInt(hlM[1], 10), b = parseInt(hlM[2], 10);
+    if (a > 0 && b > 0) {
+      const gcd = (x, y) => y === 0 ? x : gcd(y, x % y);
+      const hcf = gcd(a, b);
+      const lcm = (a * b) / hcf;
+      return {
+        type: 'म.स. (HCF) एवं ल.स. (LCM) हल',
+        html: `<b>दी गई संख्याएँ:</b> ${a} और ${b}<br>
+          • <b>म.स. (HCF / GCD):</b> <b class="text-emerald-700">${hcf}</b><br>
+          • <b>ल.स. (LCM) = (${a} × ${b}) / ${hcf}:</b> <b class="text-emerald-700">${lcm}</b>`
+      };
+    }
+  }
+
+  // 6. Standard Trigonometry values (sin 30, cos 60, tan 45, etc.)
+  const trigM = txt.match(/^(sin|cos|tan|cosec|sec|cot)\s*\(?([0-9]+)\s*°?\)?$/i);
+  if (trigM) {
+    const fn = trigM[1].toLowerCase(), deg = parseInt(trigM[2], 10);
+    const rad = deg * Math.PI / 180;
+    const exactMap = {
+      'sin0':'0','sin30':'1/2 (0.5)','sin45':'1/√2 (0.707)','sin60':'√3/2 (0.866)','sin90':'1',
+      'cos0':'1','cos30':'√3/2 (0.866)','cos45':'1/√2 (0.707)','cos60':'1/2 (0.5)','cos90':'0',
+      'tan0':'0','tan30':'1/√3 (0.577)','tan45':'1','tan60':'√3 (1.732)','tan90':'अपरिभाषित (∞)'
+    };
+    const exact = exactMap[fn + deg];
+    let val = fn === 'sin' ? Math.sin(rad) : fn === 'cos' ? Math.cos(rad) : fn === 'tan' ? Math.tan(rad) : fn === 'cosec' ? 1 / Math.sin(rad) : fn === 'sec' ? 1 / Math.cos(rad) : 1 / Math.tan(rad);
+    return {
+      type: 'त्रिकोणमिति मान (Trigonometry)',
+      html: `<b>${fn}(${deg}°)</b> = <b class="text-emerald-700 text-base">${exact || val.toFixed(4)}</b>`
+    };
+  }
+
+  // 7. Safe Arithmetic Expression Evaluator (supports +, -, *, /, ^, %, (), sqrt)
+  const expr = clean.replace(/\^/g, '**').replace(/sqrt\(/gi, 'Math.sqrt(').replace(/pi/gi, 'Math.PI');
+  if (/^[0-9+\-*/().%\sMathsqrtPI]+$/.test(expr) && /[0-9]/.test(expr) && /[+\-*/%]|Math\.sqrt/.test(expr)) {
+    try {
+      const res = Function('"use strict";return (' + expr + ')')();
+      if (typeof res === 'number' && isFinite(res)) {
+        const formatted = Number.isInteger(res) ? res : Number(res.toFixed(6));
+        return {
+          type: 'गणितीय गणना हल (Step-by-Step Math Result)',
+          html: `<b>प्रश्न:</b> ${h(txt)}<br>
+            <b>BODMAS नियम से गणना करने पर:</b><br>
+            <span class="text-emerald-700 font-extrabold text-lg">✅ उत्तर = ${formatted}</span>`
+        };
+      }
+    } catch (e) {}
+  }
+  return null;
+}
+
+async function fetchWikiSummary(query) {
+  const tryLang = async (lang) => {
+    const sUrl = `https://${lang}.wikipedia.org/w/api.php?action=query&list=search&srsearch=${encodeURIComponent(query)}&srlimit=1&utf8=1&format=json&origin=*`;
+    const sr = await fetch(sUrl);
+    if (!sr.ok) return null;
+    const sj = await sr.json();
+    const hit = sj && sj.query && sj.query.search && sj.query.search[0];
+    if (!hit) return null;
+    const sumUrl = `https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(hit.title)}`;
+    const r2 = await fetch(sumUrl);
+    if (!r2.ok) return null;
+    const j2 = await r2.json();
+    if (!j2 || !j2.extract) return null;
+    return {
+      lang,
+      title: j2.title,
+      extract: j2.extract,
+      url: (j2.content_urls && j2.content_urls.desktop && j2.content_urls.desktop.page) || ''
+    };
+  };
+  try {
+    const hi = await tryLang('hi');
+    if (hi) return hi;
+    return await tryLang('en');
+  } catch (e) { return null; }
+}
+
+async function solveStudentQuestion(customQ = '') {
+  const inp = document.getElementById('up_q_input');
+  const q = (customQ || (inp ? inp.value : '') || '').trim();
+  if (!q) { showToast('कृपया अपना प्रश्न, समीकरण या विषय का नाम लिखें।', 'error'); return; }
+  helpState.q = q;
+  if (inp) inp.value = q;
+
+  // 1. Try built-in Math Step-by-Step Solver
+  const mathRes = trySolveMath(q);
+  if (mathRes) {
+    helpState.answerHtml = `
+      <div class="p-4 sm:p-5 rounded-2xl bg-emerald-50/70 border-2 border-emerald-400">
+        <div class="text-xs font-extrabold text-emerald-800 uppercase mb-1.5">🧮 ${mathRes.type}</div>
+        <div class="text-sm sm:text-base text-[#002147] leading-relaxed">${mathRes.html}</div>
+      </div>`;
+    refreshHelpUI();
+    return;
+  }
+
+  // 2. Check UP Board Curated Knowledge Base
+  const qLow = q.toLowerCase();
+  const kbHit = UP_KB.find(item => item.keys.some(k => qLow.includes(k.toLowerCase())));
+  if (kbHit) {
+    helpState.answerHtml = `
+      <div class="p-4 sm:p-5 rounded-2xl bg-[#f4f9ff] border-2 border-[#002d62]/30">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-[#002d62] text-[#f6c927] text-xs font-bold">📚 UP Board · ${h(kbHit.sub)}</span>
+          <span class="text-xs text-[#526277]">कक्षा ${h(helpState.cl)} सहायता</span>
+        </div>
+        <h4 class="text-base sm:text-lg font-extrabold text-[#002147] mb-2">${h(kbHit.title)}</h4>
+        <div class="text-sm text-[#1e3552] whitespace-pre-line leading-relaxed">${h(kbHit.ans)}</div>
+      </div>`;
+    refreshHelpUI();
+    return;
+  }
+
+  // 3. Live Online Knowledge Lookup (Hindi / English Wikipedia + Study Links)
+  helpState.answerHtml = `<div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm font-bold text-amber-900">⏳ "${h(q)}" का सटीक उत्तर खोजा जा रहा है...</div>`;
+  refreshHelpUI();
+
+  const wiki = await fetchWikiSummary(q);
+  const gUrl = `https://www.google.com/search?q=${encodeURIComponent('UP Board Class ' + helpState.cl + ' ' + helpState.sub + ' ' + q)}`;
+  const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent('UP Board Class ' + helpState.cl + ' ' + q + ' in Hindi')}`;
+
+  if (wiki) {
+    helpState.answerHtml = `
+      <div class="p-4 sm:p-5 rounded-2xl bg-white border-2 border-[#002d62]/30 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="px-2.5 py-0.5 rounded-full bg-[#002d62] text-[#f6c927] text-xs font-bold">🌐 लाइव ज्ञान उत्तर (${wiki.lang === 'hi' ? 'हिंदी' : 'English'})</span>
+          <span class="text-xs text-[#526277]">कक्षा ${h(helpState.cl)} · ${h(helpState.sub)}</span>
+        </div>
+        <h4 class="text-lg font-extrabold text-[#002147] mb-2">${h(wiki.title)}</h4>
+        <p class="text-sm text-[#1e3552] leading-relaxed mb-4">${h(wiki.extract)}</p>
+        <div class="flex flex-wrap gap-2">
+          ${wiki.url ? `<a href="${h(wiki.url)}" target="_blank" rel="noopener" class="adma-btn-navy !py-1.5 !px-4 !text-xs">📖 पूरा लेख पढ़ें ↗</a>` : ''}
+          <a href="${ytUrl}" target="_blank" rel="noopener" class="adma-btn-red !py-1.5 !px-4 !text-xs">▶️ वीडियो हल देखें ↗</a>
+          <a href="${gUrl}" target="_blank" rel="noopener" class="btn-outline !text-xs !py-1.5">🔍 विस्तृत उत्तर खोजें ↗</a>
+        </div>
+      </div>`;
+  } else {
+    helpState.answerHtml = `
+      <div class="p-4 sm:p-5 rounded-2xl bg-[#f8fafd] border border-[#d4dfec]">
+        <div class="font-bold text-sm text-[#002147] mb-1.5">🔍 "${h(q)}" के लिए त्वरित अध्ययन विकल्प:</div>
+        <p class="text-xs text-[#526277] mb-3">गणित के सवाल के लिए सीधा समीकरण लिखें (जैसे <code>2x + 5 = 19</code> या <code>x^2 - 5x + 6 = 0</code>), या नीचे दिए गए लिंक से इस विषय का वीडियो और विस्तृत हल तुरंत देखें:</p>
+        <div class="flex flex-wrap gap-2">
+          <a href="${ytUrl}" target="_blank" rel="noopener" class="adma-btn-red !py-1.5 !px-4 !text-xs">▶️ हिंदी वीडियो हल देखें ↗</a>
+          <a href="${gUrl}" target="_blank" rel="noopener" class="adma-btn-navy !py-1.5 !px-4 !text-xs">🌐 UP Board उत्तर खोजें ↗</a>
+        </div>
+      </div>`;
+  }
+  refreshHelpUI();
+}
+
+async function searchResearchTopic(topicStr = '') {
+  const inp = document.getElementById('up_res_q');
+  const q = (topicStr || (inp ? inp.value : '') || '').trim();
+  if (!q) { showToast('कृपया किसी नए आविष्कार या विज्ञान रिसर्च का विषय लिखें।', 'error'); return; }
+  helpState.resSearchHtml = `<div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs font-bold text-amber-900">⏳ "${h(q)}" पर ताज़ा वैज्ञानिक जानकारी खोजी जा रही है...</div>`;
+  refreshHelpUI();
+  const wiki = await fetchWikiSummary(q);
+  if (wiki) {
+    helpState.resSearchHtml = `
+      <div class="p-4 rounded-2xl bg-white border-2 border-[#e63946]/30 shadow-sm">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+          <span class="px-2.5 py-0.5 rounded-full bg-[#e63946] text-white text-[11px] font-bold">🔬 लाइव रिसर्च सारांश</span>
+          <button onclick="helpState.resSearchHtml='';refreshHelpUI()" class="text-xs font-bold text-[#526277] bg-transparent border-0 cursor-pointer">✕ बंद करें</button>
+        </div>
+        <h4 class="font-extrabold text-base text-[#002147] mb-1">${h(wiki.title)}</h4>
+        <p class="text-xs sm:text-sm text-[#354d55] leading-relaxed mb-3">${h(wiki.extract)}</p>
+        ${wiki.url ? `<a href="${h(wiki.url)}" target="_blank" rel="noopener" class="adma-btn-navy !py-1.5 !px-4 !text-xs">📖 विस्तृत रिसर्च पढ़ें ↗</a>` : ''}
+      </div>`;
+  } else {
+    helpState.resSearchHtml = `<div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700">इस विषय पर सीधे ऑनलाइन सारांश नहीं मिला। <a href="https://news.google.com/search?q=${encodeURIComponent(q + ' science research invention')}&hl=hi&gl=IN&ceid=IN:hi" target="_blank" rel="noopener" class="font-bold underline">Google News पर देखें ↗</a></div>`;
+  }
+  refreshHelpUI();
+}
+
+function answerUpQuiz(optIdx) {
+  if (helpState.quizPicked !== null) return;
+  helpState.quizPicked = optIdx;
+  if (optIdx === UP_QUIZ[helpState.quizIdx].ans) helpState.quizScore++;
+  refreshHelpUI();
+}
+
+function nextUpQuiz() {
+  helpState.quizPicked = null;
+  helpState.quizIdx = (helpState.quizIdx + 1) % UP_QUIZ.length;
+  if (helpState.quizIdx === 0) helpState.quizScore = 0;
+  refreshHelpUI();
+}
+
+function refreshHelpUI() {
+  if (webState.mode === 'help') renderHelpPage();
+  else {
+    const host = document.getElementById('erp-inline-help-host');
+    if (host) host.innerHTML = buildHelpInnerHtml(true);
+  }
+}
+
+function buildHelpInnerHtml(isInline = false) {
+  const t = helpState.tab;
+  const lib = UP_SUBJECT_LIBRARY[helpState.libSub] || UP_SUBJECT_LIBRARY['गणित'];
+  const resCats = ['सभी', 'अंतरिक्ष व ISRO', 'AI व टेक्नोलॉजी', 'भौतिकी व क्वांटम', 'हरित ऊर्जा व पर्यावरण', 'चिकित्सा व जैव विज्ञान'];
+  const resList = helpState.resCat === 'सभी' ? UP_INVENTIONS_DATA : UP_INVENTIONS_DATA.filter(x => x.cat === helpState.resCat);
+  const qObj = UP_QUIZ[helpState.quizIdx];
+
+  return `
+    <!-- 4 Main Feature Tabs -->
+    <div class="lp-role-bar !mb-5">
+      <button class="lp-role-pill ${t === 'solver' ? 'active' : ''}" onclick="helpState.tab='solver';refreshHelpUI()">
+        <span class="lp-role-icon ${t === 'solver' ? 'bg-[#e63946] text-white' : 'bg-[#fde8ea] text-[#002147]'}">🧮</span>
+        <span>सवाल-जवाब व गणित सॉल्वर</span>
+      </button>
+      <button class="lp-role-pill ${t === 'subjects' ? 'active' : ''}" onclick="helpState.tab='subjects';refreshHelpUI()">
+        <span class="lp-role-icon ${t === 'subjects' ? 'bg-[#f6c927] text-[#002147]' : 'bg-[#fef6d8] text-[#002147]'}">📚</span>
+        <span>हर विषय के सूत्र व नोट्स</span>
+      </button>
+      <button class="lp-role-pill ${t === 'research' ? 'active' : ''}" onclick="helpState.tab='research';refreshHelpUI()">
+        <span class="lp-role-icon ${t === 'research' ? 'bg-[#004080] text-white' : 'bg-[#e3eef8] text-[#002147]'}">🚀</span>
+        <span>नए आविष्कार व रिसर्च</span>
+      </button>
+      <button class="lp-role-pill ${t === 'news' ? 'active' : ''}" onclick="helpState.tab='news';refreshHelpUI()">
+        <span class="lp-role-icon ${t === 'news' ? 'bg-[#166f82] text-white' : 'bg-[#e2f2f5] text-[#002147]'}">📰</span>
+        <span>शिक्षा समाचार, तथ्य व क्विज़</span>
+      </button>
+    </div>
+
+    ${t === 'solver' ? `
+      <div class="erp-card border-2 !border-[#002d62]/20">
+        <h3 class="adma-serif text-lg sm:text-xl font-bold text-[#002147] mb-1">🧮 यूपी बोर्ड सभी विषय प्रश्न-हल पैनल (कक्षा 6 से 12)</h3>
+        <p class="text-xs sm:text-sm text-[#526277] mb-4">गणित का कोई भी समीकरण/गणना लिखें या विज्ञान, हिंदी, अंग्रेज़ी, सामाजिक विज्ञान, संस्कृत का कोई प्रश्न पूछें — तुरंत स्टेप-बाय-स्टेप उत्तर पाएँ।</p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-3">
+          <div class="sm:col-span-3">
+            <label class="erp-label">कक्षा (UP Board)</label>
+            <select class="erp-select" onchange="helpState.cl=this.value">
+              ${CL.map(c => `<option value="${c}" ${c === helpState.cl ? 'selected' : ''}>कक्षा ${c}</option>`).join('')}
+            </select>
+          </div>
+          <div class="sm:col-span-4">
+            <label class="erp-label">विषय चुनें</label>
+            <select class="erp-select" onchange="helpState.sub=this.value">
+              ${UP_SUBJECTS.map(sb => `<option ${sb === helpState.sub ? 'selected' : ''}>${sb}</option>`).join('')}
+            </select>
+          </div>
+          <div class="sm:col-span-5 flex items-end">
+            <button class="adma-btn-red w-full justify-center !py-2.5" onclick="solveStudentQuestion()">✨ हल / उत्तर प्राप्त करें →</button>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="erp-label">अपना सवाल, गणित का समीकरण या टॉपिक लिखें (हिंदी या English में) *</label>
+          <input id="up_q_input" class="erp-input !text-base bg-white" value="${h(helpState.q)}"
+                 placeholder="जैसे: x^2 - 5x + 6 = 0  या  2x + 7 = 19  या  ओम का नियम  या  प्रकाश संश्लेषण"
+                 onkeydown="if(event.key==='Enter')solveStudentQuestion()">
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 mb-4">
+          <span class="text-[11px] font-bold text-[#526277]">उदाहरण क्लिक करें:</span>
+          ${['x^2 - 5x + 6 = 0', '3x + 7 = 22', 'वृत्त त्रिज्या 7', 'HCF 24, 36', '450 का 20%', 'ओम का नियम', 'प्रकाश संश्लेषण', 'न्यूटन के गति के नियम', 'रस छंद अलंकार', 'Active Passive Voice', 'मौलिक अधिकार'].map(ex => `
+            <button onclick="solveStudentQuestion('${ex}')" class="px-2.5 py-1 rounded-full bg-[#eef4fb] hover:bg-[#002d62] hover:text-[#f6c927] text-[#002147] text-[11px] font-bold border border-[#d4dfec] cursor-pointer transition">${ex}</button>
+          `).join('')}
+        </div>
+
+        <div id="up_ans_box">
+          ${helpState.answerHtml || `
+            <div class="p-4 rounded-2xl bg-[#f8fafd] border border-dashed border-[#c5d3e6] text-xs sm:text-sm text-[#526277]">
+              💡 <b>कैसे उपयोग करें?</b> गणित में <code>(25 + 15) * 4</code>, <code>2x + 5 = 15</code>, <code>x^2 - 5x + 6 = 0</code>, <code>sin 30</code>, <code>HCF 18, 24</code> लिखें, या किसी भी विषय (विज्ञान, हिंदी, इतिहास, भूगोल, अंग्रेज़ी, संस्कृत) का टॉपिक लिखकर <b>"हल / उत्तर प्राप्त करें"</b> दबाएँ।
+            </div>
+          `}
+        </div>
+      </div>
+
+      <!-- Quick Direct UP Board Study Resources -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <a href="https://upmsp.edu.in/ModelPaper.html" target="_blank" rel="noopener" class="lp-card p-4 no-underline block">
+          <div class="text-2xl mb-1.5">📝</div>
+          <div class="font-extrabold text-sm text-[#002147]">UPMSP मॉडल पेपर</div>
+          <div class="text-xs text-[#526277] mt-0.5">कक्षा 9, 10, 11, 12 आधिकारिक पेपर ↗</div>
+        </a>
+        <a href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener" class="lp-card p-4 no-underline block">
+          <div class="text-2xl mb-1.5">📖</div>
+          <div class="font-extrabold text-sm text-[#002147]">NCERT / UP बोर्ड e-Books</div>
+          <div class="text-xs text-[#526277] mt-0.5">सभी विषयों की फ्री PDF पुस्तकें ↗</div>
+        </a>
+        <a href="https://diksha.gov.in/" target="_blank" rel="noopener" class="lp-card p-4 no-underline block">
+          <div class="text-2xl mb-1.5">🎓</div>
+          <div class="font-extrabold text-sm text-[#002147]">DIKSHA वीडियो लेक्चर</div>
+          <div class="text-xs text-[#526277] mt-0.5">अध्यायवार वीडियो व अभ्यास प्रश्न ↗</div>
+        </a>
+        <a href="https://ndl.iitkgp.ac.in/" target="_blank" rel="noopener" class="lp-card p-4 no-underline block">
+          <div class="text-2xl mb-1.5">🏛️</div>
+          <div class="font-extrabold text-sm text-[#002147]">नेशनल डिजिटल लाइब्रेरी</div>
+          <div class="text-xs text-[#526277] mt-0.5">लाखों मुफ्त नोट्स व रिसर्च पेपर ↗</div>
+        </a>
+      </div>
+    ` : t === 'subjects' ? `
+      <div class="erp-card">
+        <h3 class="adma-serif text-lg sm:text-xl font-bold text-[#002147] mb-3">📚 हर विषय के प्रमुख सूत्र, सारांश व परीक्षा प्रश्न बैंक</h3>
+        <div class="flex flex-wrap gap-2 mb-5">
+          ${Object.keys(UP_SUBJECT_LIBRARY).map(sb => `
+            <button onclick="helpState.libSub='${sb}';refreshHelpUI()" class="lp-filter-pill ${helpState.libSub === sb ? 'active' : ''}">${sb}</button>
+          `).join('')}
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-6 p-4 rounded-2xl bg-[#f7f9fc] border border-[#dce4ef]">
+            <h4 class="font-extrabold text-sm text-[#002d62] mb-3">📌 ${h(helpState.libSub)} — महत्वपूर्ण सूत्र एवं मुख्य बिंदु</h4>
+            <ul class="space-y-2 text-xs sm:text-sm text-[#1e3552] pl-4 m-0">
+              ${lib.formulas.map(f => `<li class="leading-relaxed">${h(f)}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="lg:col-span-6 space-y-2.5">
+            <h4 class="font-extrabold text-sm text-[#e63946] mb-2">❓ बोर्ड परीक्षा के महत्वपूर्ण प्रश्न-उत्तर (${h(helpState.libSub)})</h4>
+            ${lib.qas.map(([q, a]) => `
+              <details class="p-3.5 rounded-2xl bg-white border border-[#dce4ef] lp-faq-item">
+                <summary class="text-xs sm:text-sm"><span>${h(q)}</span><span class="lp-faq-arrow text-[#e63946] font-extrabold">▾</span></summary>
+                <div class="mt-2 pt-2 border-t border-[#edf2f7] text-xs sm:text-sm text-[#1e3552] leading-relaxed"><b>उत्तर:</b> ${h(a)}</div>
+              </details>
+            `).join('')}
+          </div>
+        </div>
+      </div>
+    ` : t === 'research' ? `
+      <div class="erp-card">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div>
+            <h3 class="adma-serif text-lg sm:text-xl font-bold text-[#002147] m-0">🚀 नए आविष्कार, विज्ञान रिसर्च व आगामी तकनीक</h3>
+            <p class="text-xs sm:text-sm text-[#526277] mt-1 m-0">अंतरिक्ष (ISRO), AI, क्वांटम विज्ञान, चिकित्सा और स्वच्छ ऊर्जा की नवीनतम खोजें जानें।</p>
+          </div>
+        </div>
+
+        <!-- Live Research Search -->
+        <div class="flex flex-wrap gap-2 mb-4">
+          <input id="up_res_q" class="erp-input flex-1 min-w-[220px] bg-white" placeholder="किसी भी नए आविष्कार या रिसर्च को खोजें (जैसे: चंद्रयान, जेम्स वेब टेलीस्कोप, रोबोटिक्स)..." onkeydown="if(event.key==='Enter')searchResearchTopic()">
+          <button class="adma-btn-navy !py-2 !px-5 text-xs sm:text-sm" onclick="searchResearchTopic()">🔬 लाइव रिसर्च खोजें</button>
+        </div>
+        ${helpState.resSearchHtml ? `<div class="mb-4">${helpState.resSearchHtml}</div>` : ''}
+
+        <!-- Category Filters -->
+        <div class="flex flex-wrap gap-2 mb-4">
+          ${resCats.map(c => `<button onclick="helpState.resCat='${c}';refreshHelpUI()" class="lp-filter-pill ${helpState.resCat === c ? 'active' : ''}">${c}</button>`).join('')}
+        </div>
+
+        <!-- Invention & Research Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${resList.map(item => `
+            <div class="lp-card p-5 flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-2.5 py-0.5 rounded bg-[#002d62] text-[#f6c927] text-[11px] font-bold">${h(item.badge)}</span>
+                  <span class="text-[11px] font-bold text-[#e63946]">${h(item.date)}</span>
+                </div>
+                <h4 class="font-extrabold text-base text-[#002147] mb-1.5">${h(item.title)}</h4>
+                <p class="text-xs sm:text-sm text-[#526277] leading-relaxed mb-3">${h(item.desc)}</p>
+              </div>
+              <div class="flex items-center justify-between pt-2.5 border-t border-[#edf2f7]">
+                <span class="text-[11px] font-semibold text-[#526277]">${h(item.cat)}</span>
+                <button onclick="searchResearchTopic('${h(item.topic)}')" class="text-xs font-extrabold text-[#002d62] hover:text-[#e63946] bg-transparent border-0 cursor-pointer">विस्तार से पढ़ें →</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    ` : `
+      <!-- TAB 4: EDUCATION NEWS, SCHOLARSHIPS, AMAZING FACTS & DAILY QUIZ -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 space-y-4">
+          <!-- Amazing Fact of the Day -->
+          <div class="rounded-2xl p-5 text-white relative overflow-hidden" style="background:linear-gradient(135deg,#002147 0%,#003b7a 100%);">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-3 py-0.5 rounded-full bg-[#f6c927] text-[#002147] text-xs font-extrabold">💡 क्या आप जानते हैं? (रोचक तथ्य #${helpState.factIdx + 1})</span>
+              <button onclick="helpState.factIdx=(helpState.factIdx+1)%UP_FACTS.length;refreshHelpUI()" class="bg-white/15 hover:bg-white/25 text-white border border-white/25 rounded-full px-3 py-1 text-xs font-bold cursor-pointer">अगला तथ्य →</button>
+            </div>
+            <p class="text-sm sm:text-base font-semibold leading-relaxed text-[#eef5fc] m-0">${h(UP_FACTS[helpState.factIdx])}</p>
+          </div>
+
+          <!-- Education News & UP Board Updates -->
+          <div class="erp-card !mb-0">
+            <h3 class="adma-serif text-lg font-bold text-[#002147] mb-3">📰 शिक्षा समाचार, यूपी बोर्ड अपडेट एवं करियर गाइड</h3>
+            <div class="space-y-2.5">
+              ${[
+                ['🏛️ UPMSP यूपी बोर्ड ताज़ा सूचना व मॉडल पेपर', 'यूपी बोर्ड कक्षा 10 व 12 के नवीनतम पाठ्यक्रम, मॉडल प्रश्न पत्र और परीक्षा कार्यक्रम सीधे आधिकारिक पोर्टल पर देखें।', 'https://upmsp.edu.in/'],
+                ['🎓 उत्तर प्रदेश छात्रवृत्ति एवं शुल्क प्रतिपूर्ति (UP Scholarship)', 'कक्षा 9–10 (पूर्वदशम) तथा कक्षा 11–12 (दशमोत्तर) छात्रवृत्ति आवेदन व स्टेटस जाँच।', 'https://scholarship.up.gov.in/'],
+                ['🔬 विज्ञान एवं प्रौद्योगिकी समाचार (Live Hindi News)', 'देश-विदेश के नए वैज्ञानिक आविष्कार, ISRO मिशन व शिक्षा जगत की ताज़ा खबरें पढ़ें।', 'https://news.google.com/search?q=UP+Board+education+science+ISRO+research&hl=hi&gl=IN&ceid=IN:hi'],
+                ['🧭 10वीं व 12वीं के बाद करियर विकल्प', 'विज्ञान वर्ग: JEE (B.Tech), NEET (MBBS), NDA, B.Sc, Polytechnic | कला वर्ग: CUET (B.A.), UPSC/UPPSC, Law (CLAT), D.El.Ed, SSC।', 'https://swayam.gov.in/']
+              ].map(([ti, de, lk]) => `
+                <div class="p-3.5 rounded-xl bg-[#f7f9fc] border border-[#dce4ef] flex flex-wrap items-start justify-between gap-2">
+                  <div class="flex-1 min-w-[200px]">
+                    <div class="font-bold text-sm text-[#002147]">${ti}</div>
+                    <div class="text-xs text-[#526277] mt-0.5">${de}</div>
+                  </div>
+                  <a href="${lk}" target="_blank" rel="noopener" class="btn-outline !text-xs !py-1 !px-3 no-underline shrink-0">खोलें ↗</a>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive UP Board Daily Practice Quiz -->
+        <div class="lg:col-span-5 erp-card !mb-0 border-2 !border-[#f6c927]">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-base text-[#002147] m-0">🏆 यूपी बोर्ड अभ्यास क्विज़</h3>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#002d62] text-[#f6c927] text-xs font-bold">प्रश्न ${helpState.quizIdx + 1}/${UP_QUIZ.length} · स्कोर: ${helpState.quizScore}</span>
+          </div>
+          <div class="p-3.5 rounded-xl bg-[#f7f9fc] border border-[#dce4ef] font-bold text-sm text-[#002147] mb-3">${h(qObj.q)}</div>
+          <div class="space-y-2 mb-3">
+            ${qObj.opts.map((op, idx) => {
+              let cls = 'bg-white border-[#d4dfec] text-[#002147] hover:border-[#002d62]';
+              if (helpState.quizPicked !== null) {
+                if (idx === qObj.ans) cls = 'bg-emerald-50 border-emerald-500 text-emerald-900';
+                else if (idx === helpState.quizPicked) cls = 'bg-red-50 border-red-400 text-red-800';
+              }
+              return `<button onclick="answerUpQuiz(${idx})" class="w-full text-left px-3.5 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-bold cursor-pointer transition ${cls}">${String.fromCharCode(65 + idx)}. ${h(op)}</button>`;
+            }).join('')}
+          </div>
+          ${helpState.quizPicked !== null ? `
+            <div class="p-3 rounded-xl ${helpState.quizPicked === qObj.ans ? 'bg-emerald-50 border border-emerald-300 text-emerald-900' : 'bg-amber-50 border border-amber-300 text-amber-900'} text-xs mb-3">
+              <b>${helpState.quizPicked === qObj.ans ? '✅ सही उत्तर!' : '❌ सही उत्तर: ' + h(qObj.opts[qObj.ans])}</b><br>${h(qObj.exp)}
+            </div>
+            <button onclick="nextUpQuiz()" class="adma-btn-navy w-full justify-center !py-2 !text-xs">अगला प्रश्न →</button>
+          ` : '<div class="text-xs text-[#526277]">अपना उत्तर चुनें और तुरंत व्याख्या देखें।</div>'}
+        </div>
+      </div>
+    `}
+  `;
+}
+
+function openHelpPage(tab = 'solver') {
+  helpState.tab = tab;
+  webState.mode = 'help';
+  renderMobileBottomBar();
+  document.getElementById('website-view').style.display = 'none';
+  document.getElementById('app').style.display = 'none';
+  const hv = document.getElementById('help-view');
+  hv.style.display = 'block';
+  renderHelpPage();
+  try { history.replaceState(null, '', '#help'); } catch (e) {}
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function renderHelpPage() {
+  const hv = document.getElementById('help-view');
+  if (!hv) return;
+  const s = S.sch;
+  hv.innerHTML = `
+    <header class="adma-header sticky top-0 z-40 px-4 py-3">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          ${lgo(44)}
+          <div class="leading-tight">
+            <div class="adma-serif font-bold text-base sm:text-lg text-white">यूपी बोर्ड छात्र सहायता एवं ज्ञान पोर्टल</div>
+            <div class="text-[11px] text-[#f6c927]">${h(s.n)} · कक्षा 6 से 12 (सभी विषय, रिसर्च व शिक्षा समाचार)</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="openWebsite()" class="bg-[#f6c927] hover:brightness-95 text-[#002147] font-bold text-xs px-4 py-2 rounded border-0 cursor-pointer">← कॉलेज वेबसाइट पर वापस जाएँ</button>
+        </div>
+      </div>
+    </header>
+    <main class="max-w-6xl mx-auto px-3 sm:px-4 py-6">
+      ${buildHelpInnerHtml(false)}
+    </main>
+    <footer class="bg-[#001d3d] text-[#c4d5eb] text-center text-xs py-4 px-4 mt-8">
+      © ${new Date().getFullYear()} <b class="text-white">${h(s.n)}</b> · यूपी बोर्ड छात्र सहायता पैनल
+    </footer>
+  `;
 }
 
 /* ==========================================================================
@@ -7309,6 +8136,7 @@ function initFestivalEngine() {
 // Keep Website <-> ERP URLs synced with Browser Back/Forward
 window.addEventListener('hashchange', () => {
   if (location.hash === '#erp' && webState.mode !== 'erp') openERP('dash');
+  else if (location.hash === '#help' && webState.mode !== 'help') openHelpPage('solver');
   else if ((location.hash === '#web' || location.hash === '' || location.hash.startsWith('#sec-')) && webState.mode !== 'web') {
     openWebsite(location.hash.startsWith('#sec-') ? location.hash.slice(1) : '');
   }
@@ -7317,6 +8145,8 @@ window.addEventListener('hashchange', () => {
 // Start Unified Website + ERP Platform + Free Cloud Sync
 if (location.hash === '#erp') {
   openERP('dash');
+} else if (location.hash === '#help') {
+  openHelpPage('solver');
 } else {
   openWebsite();
 }
