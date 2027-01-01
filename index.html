@@ -6845,11 +6845,11 @@ function renderWebsite() {
       badgeCls: 'bg-[#f6c927] text-[#002147]'
     },
     {
-      role: (s.prRole ? s.prRole.split('(')[0].trim() : 'प्रधानाचार्य') + (prStaffMatch ? ' एवं शिक्षक' : ''),
+      role: (s.prRole ? s.prRole.split('(')[0].replace(/\s*(?:एवं|व|&|\+|\/|,)\s*(?:शिक्षक|अध्यापक|teacher)/gi, '').replace(/\b(?:शिक्षक|अध्यापक|teacher)\b/gi, '').trim() : '') || 'प्रधानाचार्य',
       subRole: 'Principal',
       name: prDisplayName,
       photo: s.prPhoto || (prStaffMatch ? prStaffMatch.ph : ''),
-      subject: prStaffMatch && prStaffMatch.sub ? prStaffMatch.sub : '',
+      subject: '',
       icon: '👨‍🏫',
       ring: 'from-[#e63946] via-[#f6c927] to-[#002d62]',
       badgeCls: 'bg-[#e63946] text-white'
